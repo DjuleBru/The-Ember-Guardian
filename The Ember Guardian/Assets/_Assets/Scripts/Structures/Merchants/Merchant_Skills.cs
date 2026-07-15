@@ -90,8 +90,14 @@ public class Merchant_Skills : Merchant
             if (rightActiveSkillItem != null && rightActiveSkillItem.skillType == skillSO.skillType) {
                 skillItem.currentLevel = PlayerSkills.Instance.GetActiveSkillRight().currentLevel + 1;
             }
-            if (passiveSkillList.Count != 0 && passiveSkillList[0].skillType == skillSO.skillType) {
-                skillItem.currentLevel = PlayerSkills.Instance.GetPassiveSkillList()[0].currentLevel + 1;
+
+            if (passiveSkillList.Count != 0) {
+                foreach (SkillItem passiveSkill in passiveSkillList) {
+                    if (passiveSkill.skillType == skillSO.skillType) {
+                        skillItem.currentLevel = passiveSkill.currentLevel + 1;
+                        break;
+                    }
+                }
             }
 
             if (skillSO.itemType == MerchantItem.MerchantItemType.ActiveSkill) {

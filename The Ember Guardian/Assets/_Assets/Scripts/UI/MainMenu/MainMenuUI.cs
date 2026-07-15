@@ -271,8 +271,11 @@ public class MainMenuUI : MonoBehaviour {
     public void ResetHordeProgression_ButtonConfirm() {
         if (confirmHordeModeResetEntireProgression) {
 
+            Debug.Log("ResetHordeProgression_ButtonConfirm");
             ES3.DeleteFile("SaveFile_HordeMode.es3");
             ES3.DeleteFile("HordeLevelSave.es3");
+            ES3.DeleteKey("campLayout_HordeMode");
+
             buttonConfirm_ResetHordeModeEntireProgression.GetComponent<Button>().interactable = false;
             resetEntireHordeModeProgressionText.text = LocalizationManager.Instance.GetLocalizedText("menu_resetEntireHordeMode");
             RefreshHordeModeContinueVsNewGameButtonEnabledAndFonts();

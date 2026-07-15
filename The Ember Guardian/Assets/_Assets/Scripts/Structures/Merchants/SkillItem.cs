@@ -46,30 +46,31 @@ public class SkillItem : MerchantItem {
         if (SkillDataSO != null) {
             skillSO = SkillDataSO;
 
-            if (skillSO.itemType == MerchantItemType.PassiveSkill) {
-                price = skillSO.passiveSkillEffect.GetPriceAtLevel(1);
-            } else {
-                price = skillSO.activeSkillEffect.GetPriceAtLevel(1);
-            }
-
-            if (skillSO.itemType == MerchantItemType.RefreshShopItems) {
-                price = skillSO.activeSkillEffect.GetPriceAtLevel(1);
-                maxLevel = skillSO.activeSkillEffect.valuesByLevel.Count;
-            }
-
             itemName = skillSO.SkillName;
             itemStatChanges = skillSO.StatChanges;
             itemType = skillSO.itemType;
             skillType = skillSO.skillType;
             icon = skillSO.Icon;
 
-            if(skillSO.passiveSkillEffect != null) {
+            if (skillSO.passiveSkillEffect != null) {
                 maxLevel = skillSO.passiveSkillEffect.valuesByLevel.Count;
             }
             if (skillSO.activeSkillEffect != null) {
                 maxLevel = skillSO.activeSkillEffect.valuesByLevel.Count;
             }
 
+            int currentLevel = PlayerSkills.Instance.GetCurrentSkillLevel(this);
+            if (skillSO.itemType == MerchantItemType.PassiveSkill) {
+                price = skillSO.passiveSkillEffect.GetPriceAtLevel(currentLevel+1);
+            }
+            else {
+                price = skillSO.activeSkillEffect.GetPriceAtLevel(currentLevel+1);
+            }
+
+            if (skillSO.itemType == MerchantItemType.RefreshShopItems) {
+                price = skillSO.activeSkillEffect.GetPriceAtLevel(1);
+                maxLevel = skillSO.activeSkillEffect.valuesByLevel.Count;
+            }
 
             currencyTypeToPay = skillSO.currencyTypeToPay;
 
