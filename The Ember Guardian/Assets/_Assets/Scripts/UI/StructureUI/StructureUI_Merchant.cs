@@ -83,6 +83,7 @@ public class StructureUI_Merchant : StructureUI {
 
     private void GameInput_OnPlayerNavigateUIPerformed(object sender, EventArgs e) {
         if (!merchant.GetShopOpen()) return;
+        if (merchant.GetPlayerHoldingDownInteract()) return;
         NavigateUIItems();
     }
 
@@ -425,7 +426,6 @@ public class StructureUI_Merchant : StructureUI {
         }
     }
 
-
     void ClampSelection() {
         int maxRow = GetCurrentColumn().Count - 1;
         selectedRow = Mathf.Clamp(selectedRow, 0, maxRow);
@@ -509,9 +509,9 @@ public class StructureUI_Merchant : StructureUI {
     }
     protected override void Structure_OnPlayerTriggeredOut(object sender, System.EventArgs e) {
         base.Structure_OnPlayerTriggeredOut(sender, e);
-
         if (structure.GetPlayerInTriggerArea()) return;
         if (!merchant.GetPlayerPaidToRefreshShop()) return;
+
         ShowOpenShopInstruction(false);
     }
 
@@ -519,6 +519,7 @@ public class StructureUI_Merchant : StructureUI {
         base.Structure_OnPlayerTriggeredIn(sender, e);
 
         if (!merchant.GetPlayerPaidToRefreshShop()) return;
+        
         ShowOpenShopInstruction(true);
 
     }

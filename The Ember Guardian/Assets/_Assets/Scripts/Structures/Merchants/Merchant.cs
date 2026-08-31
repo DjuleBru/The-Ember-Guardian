@@ -86,9 +86,16 @@ public class Merchant : Structure {
     }
     protected override void OnTriggerExit2D(Collider2D collision) {
         base.OnTriggerExit2D (collision);
+        
         if (collision.GetComponent<Player>() != null) {
             Player.Instance.SetInMerchantTriggerArea(false);
+            InvokePlayerTriggeredOut();
+
+            if(payCurrencyUI.GetPlayerInteracting()) {
+                payCurrencyUI.SetPlayerInteracting(false);
+            }
         }
+
     }
 
     protected override void TriggerStructurePrimaryFunction() {
@@ -145,19 +152,23 @@ public class Merchant : Structure {
             if (currentSelectedItemAlreadyPurchased) return;
         }
 
-        playerInteracting = true;
         playerHoldingDownInteract = true;
+
+        if (payCurrencyUI.GetPlayerInteracting()) {
+            payCurrencyUI.SetPlayerInteracting(false);
+        }
+
         payCurrencyUI.SetPlayerInteracting(true);
     }
 
     protected override void GameInput_OnPlayerInteractCanceled(object sender, EventArgs e) {
         if (!playerInTriggerArea) return;
-        if (!playerInteracting) return;
         if (playerJustTriggeredInteraction) return;
         if (!playerPayedToRefreshShop) return;
 
         if(playerHoldingDownInteract) {
             payCurrencyUI.SetPlayerInteracting(false);
+            playerHoldingDownInteract = false;
         } else {
             shopOpened = !shopOpened;
             OpenCloseShop(shopOpened);
@@ -166,6 +177,7 @@ public class Merchant : Structure {
     }
 
     private void PlayerTabMenuUI_OnPlayerTabOpened(object sender, EventArgs e) {
+        if (playerHoldingDownInteract) return;
         if (shopOpened) {
             shopOpened = false;
             OpenCloseShop(shopOpened);
@@ -173,6 +185,7 @@ public class Merchant : Structure {
     }
 
     private void GameInput_OnPlayerBackPerformed(object sender, EventArgs e) {
+        if (playerHoldingDownInteract) return;
         if (shopOpened) {
             shopOpened = false;
             OpenCloseShop(shopOpened);
@@ -180,6 +193,7 @@ public class Merchant : Structure {
 
     }
     private void GameInput_OnPlayerRunPerformed(object sender, EventArgs e) {
+        if (playerHoldingDownInteract) return;
         if (shopOpened) {
             shopOpened = false;
             OpenCloseShop(shopOpened);
@@ -187,6 +201,7 @@ public class Merchant : Structure {
     }
 
     private void GameInput_OnPlayerRollPerformed(object sender, EventArgs e) {
+        if (playerHoldingDownInteract) return;
         if (shopOpened) {
             shopOpened = false;
             OpenCloseShop(shopOpened);
@@ -208,6 +223,8 @@ public class Merchant : Structure {
 
             OnPlayerClosedMerchantShop?.Invoke(this, EventArgs.Empty);
             OnAnyPlayerClosedMerchantShop?.Invoke(this, EventArgs.Empty);
+
+            //payCurrencyUI.SetPlayerInteracting(false);
             return;
 
         }
@@ -216,6 +233,7 @@ public class Merchant : Structure {
             // Start interacting
 
             this.shopOpened = true;
+            playerHoldingDownInteract = false;
             CameraManager.Instance.ZoomIn(false, 1.2f, .5f);
             Player.Instance.StartInteractingWithMerchant();
             OnPlayerOpenedMerchantShop?.Invoke(this, EventArgs.Empty);
@@ -264,5 +282,9 @@ public class Merchant : Structure {
 
     public void SetCurrentHoveredItem(MerchantItem merchantItem) {
         currentHoveredItem = merchantItem;
+    }
+
+    public bool GetPlayerHoldingDownInteract() {
+        return playerHoldingDownInteract;
     }
 }

@@ -149,6 +149,7 @@ public class Barricade : Structure, IDamageable {
     }
 
     protected override void PayOrbsUI_OnOrbPaymentSuccess(object sender, EventArgs e) {
+
         if (currentStructureInteractionType == StructureInteractionType.primaryFunction) {
             RepairBarricade();
             return;
@@ -158,6 +159,7 @@ public class Barricade : Structure, IDamageable {
             UpgradeStructure();
             return;
         }
+
         payCurrencyUI.SetPlayerInteracting(false);
     }
 

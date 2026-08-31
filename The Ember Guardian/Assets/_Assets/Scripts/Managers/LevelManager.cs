@@ -223,12 +223,7 @@ public class LevelManager : MonoBehaviour
         Vector3 endLevelPortalPosition = endLevelPortal.transform.position; 
 
         if (setEndLevelPositionRelativeToPlayer) {
-            Vector3 newPosition = new Vector3(Player.Instance.transform.position.x + 10f, 0, 0);
-            if(newPosition.x > maxLevelLimit) {
-                newPosition.x = (Player.Instance.transform.position.x - 10f);
-            }
-
-            endLevelPortalPosition = newPosition;
+            endLevelPortalPosition = GetSafeLevelPortalPosition(Player.Instance.transform.position);
         }
 
         if (levelSO.endLevelType == LevelUI_ObjectiveUI.ObjectiveType.SurviveNights) {
@@ -255,6 +250,24 @@ public class LevelManager : MonoBehaviour
         OnLevelSuccess?.Invoke(this, EventArgs.Empty);
         endLevelPortal.transform.position = endLevelPortalPosition;
         levelSucceeded = true;
+    }
+
+    private Vector3 GetSafeLevelPortalPosition(Vector3 playerPosition) {
+        Vector3 newPosition = Vector3.zero;
+        if (playerPosition.x >= 0) {
+            newPosition = new Vector3(PlayerCamp.Instance.GetRightBarricade3Position().x + 10f, 0, 0);
+        } else {
+            newPosition = new Vector3(PlayerCamp.Instance.GetLeftBarricade3Position().x - 10f, 0, 0);
+        }
+
+        if (newPosition.x > maxLevelLimit) {
+            newPosition.x = (Player.Instance.transform.position.x - 10f);
+        }
+        if (newPosition.x < minLevelLimit) {
+            newPosition.x = (Player.Instance.transform.position.x + 10f);
+        }
+
+        return newPosition;
     }
 
     private void EndLevelArea_OnEndLevelFireLit(object sender, EventArgs e) {

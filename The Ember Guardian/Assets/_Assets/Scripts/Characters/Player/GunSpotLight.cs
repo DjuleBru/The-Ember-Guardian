@@ -34,6 +34,7 @@ public class GunSpotLight : MonoBehaviour
     private bool playerJustTeleported;
     private bool playerTeleporting;
     private bool playerSteppedOnPortal;
+    private bool gunSpotLightActiveBeforeTeleporting;
     private float playerJustTeleportedTimerStatic;
     private float playerJustTeleportedTimer;
     public static event EventHandler OnAnyLightSwitched;
@@ -122,11 +123,14 @@ public class GunSpotLight : MonoBehaviour
         aimingPreviousFrame = aiming;
 
 
+       
         if (playerJustTeleportedStatic) {
             playerJustTeleportedTimerStatic += Time.deltaTime;
             if (playerJustTeleportedTimerStatic > 1f) {
                 playerJustTeleportedStatic = false;
-                SwitchLight();
+                if (gunSpotLightActiveBeforeTeleporting) {
+                    SwitchLight();
+                }
                 RefreshLaserLightActive(laserLerpDuration_StateChangeEnd);
             }
         }
@@ -290,10 +294,11 @@ public class GunSpotLight : MonoBehaviour
 
     private void Portal_OnAnyTeleporterTeleportedPlayerOut(object sender, EventArgs e) {
         if (SceneLoader.Instance.GetSceneType() != SceneLoader.SceneType.Level) return;
-
+        
         playerJustTeleportedStatic = true;
 
         if (PlayerShoot.Instance.GetHeldGun() != gun) return;
+        
         playerJustTeleported = true;
     }
 
@@ -326,6 +331,8 @@ public class GunSpotLight : MonoBehaviour
 
     private void FastTravelTP_OnAnyPlayerWarped(object sender, EventArgs e) {
         if (PlayerShoot.Instance.GetHeldGun() != gun) return;
+
+        gunSpotLightActiveBeforeTeleporting = lightActive;
         if (lightActive) {
             SwitchLight();
         }
@@ -497,6 +504,7 @@ public class GunSpotLight : MonoBehaviour
         }
         OnAnyLightSwitched?.Invoke(this, EventArgs.Empty);
     }
+
     private void SwitchLaserLight() {
         laserLightActive = !laserLightActive;
         RefreshLaserLightActive(laserLerpDuration_StateChangeEnd);

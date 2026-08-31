@@ -113,6 +113,13 @@ public class Tent : Structure
         //isBeingRefilledByEngineer = false;
     }
 
+    public override void SetStructureBuiltOnLoad(bool setBuiltOnLoad = false) {
+        this.setBuiltOnLoad = setBuiltOnLoad;
+
+        if (Player.Instance.GetHP() != PlayerStats.Instance.GetMaxHP()) {
+            ActivateStructurePrimaryFunctionInteraction(true);
+        }
+    }
 
     private void OnDestroy() {
         FastTravelTP.OnAnyFastTravelTPBuilt -= FastTravelTP_OnAnyFastTravelTPBuilt;

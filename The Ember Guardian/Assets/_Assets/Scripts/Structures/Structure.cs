@@ -1,3 +1,4 @@
+using Sirenix.OdinInspector;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -301,6 +302,7 @@ public class Structure : MonoBehaviour {
 
     protected virtual void OnTriggerEnter2D(Collider2D collision) {
         if (collision.gameObject.GetComponent<Player>() == null) return;
+
         if (Player.Instance.GetDead()) return;
         if (Player.Instance.GetInPortalTriggerArea()) return;
 
@@ -327,6 +329,11 @@ public class Structure : MonoBehaviour {
         Player.Instance.SetInPayCurrencyArea(false);
     }
 
+    public void InvokePlayerTriggeredOut() {
+        OnPlayerTriggeredOut?.Invoke(this, EventArgs.Empty);
+        OnAnyPlayerTriggeredOut?.Invoke(this, EventArgs.Empty);
+    }
+
     protected void PayCurrencyUI_OnCurrencyPaymentFailedOrCanceled(object sender, EventArgs e) {
         if (playerInTriggerArea) return;
 
@@ -336,7 +343,6 @@ public class Structure : MonoBehaviour {
 
         Player.Instance.SetInPayCurrencyArea(false);
     }
-
 
     public void AssignEngineerRefill(EngineerJob engineerJob) {
         if (engineersAssignedRefilling.Contains(engineerJob)) return;
@@ -593,6 +599,7 @@ public class Structure : MonoBehaviour {
         return currentStructureInteractionType;
     }
 
+    [Button]
     public void SetCurrentStructureInteractionType(StructureInteractionType interactionType, bool forceUpdateUI= false) {
         //Debug.Log(this + " SetCurrentStructureInteractionType " + interactionType);
         currentStructureInteractionType = interactionType;

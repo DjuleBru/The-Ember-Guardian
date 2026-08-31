@@ -77,6 +77,7 @@ public class MetaProgressionManager : MonoBehaviour
     }
     private void RetrospectiveCheckToUnlockRobodog() {
         if (DogStats.Instance.GetRobodogUnlocked()) return;
+
         if (MetaProgressionManager.Instance.GetLevelCompleted(unlockRobodogLevelSO)) {
             Dog.Instance.UnlockDogType(Dog.DogType.Robodog);
         }

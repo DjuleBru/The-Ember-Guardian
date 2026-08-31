@@ -34,7 +34,6 @@ public class PayCurrencyUI : MonoBehaviour
     }
 
     public virtual void ResetCurrencyPayment() {
-        Debug.Log("ResetCurrencyPayment");
         foreach (PayCurrencyTemplateWorldUI orbTemplateWorldUI in currencyTemplateWorldUIList) {
             orbTemplateWorldUI.SetCurrencyPaid(false);
         }
@@ -77,7 +76,6 @@ public class PayCurrencyUI : MonoBehaviour
     }
 
     public void SetPlayerInteractingContinuous(float delayBetweenDrops) {
-        Debug.Log("SetPlayerInteractingContinuous");
         playerInteracting = true;
         PlayerCurrencies.CurrencyType currencyTypeToPay = currencyTemplateWorldUIList[0].GetCurrencyTypeToPay();
         currencyIndex = 0;
@@ -90,7 +88,6 @@ public class PayCurrencyUI : MonoBehaviour
     }
 
     public void SetWorkerInteracting(WorkerCurrencies workerCurrencies, bool isInteracting) {
-        Debug.Log("SetWorkerInteracting " + workerCurrencies + " isInteracting " + isInteracting);
         if (workerInteracting == isInteracting) return;
 
         workerCurrenciesInteracting = workerCurrencies;

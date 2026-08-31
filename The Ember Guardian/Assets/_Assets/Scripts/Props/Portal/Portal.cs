@@ -77,7 +77,9 @@ public class Portal : MonoBehaviour
 
         if (isHUBTeleporter) {
             portalUnlocked = MetaProgressionManager.Instance.GetPortalUnlocked(gameObject.name);
-            if(linkedLevelSOList.Count != 0 && !isHubDemoPortal) {
+            CheckPortalNotUnlockedBug();
+
+            if (linkedLevelSOList.Count != 0 && !isHubDemoPortal) {
                 SetLinkedLevelSO(linkedLevelSOList[MetaProgressionManager.Instance.GetPortalLinkedLevelSOIndex(portalNumber)]);
             }
 
@@ -125,6 +127,35 @@ public class Portal : MonoBehaviour
         }
     }
 
+    private void CheckPortalNotUnlockedBug() {
+        StartCoroutine(CheckPortalNotUnlockedBugAfterFrame());
+    }
+
+    private IEnumerator CheckPortalNotUnlockedBugAfterFrame() {
+        //Debug.Log(this + " CheckPortalNotUnlockedBug ");
+        yield return new WaitForEndOfFrame();
+
+        foreach (LevelSO levelSO in linkedLevelSOList) {
+
+            //Debug.Log("levelSO " + levelSO + " MetaProgressionManager.Instance.GetLevelCompleted(levelSO) " + MetaProgressionManager.Instance.GetLevelCompleted(levelSO));
+
+            if (MetaProgressionManager.Instance.GetLevelCompleted(levelSO)) {
+
+                foreach (LevelSO branchingLevelSO in levelSO.levelsUnlockedByLevel) {
+                    Portal portal = HUBManager.Instance.GetLevelLinkedPortal(branchingLevelSO);
+                    MetaProgressionManager.Instance.SetLevelUnlocked(branchingLevelSO);
+
+                    //Debug.Log("branchingLevelSO " + branchingLevelSO + " portal " + portal + " portal.GetPortalUnlocked() " + portal.GetPortalUnlocked());
+
+                    if (!portal.GetPortalUnlocked()) {
+                        portal.UnlockOrActivatePortal();
+                    }
+                }
+
+            }
+        }
+    }
+
     private void MetaProgressionManager_OnLevelSOUnlocked(object sender, MetaProgressionManager.OnLevelSOUnlockedEventArgs e) {
         if(linkedLevelSOList.Contains(e.levelSOUnlocked)) {
             SetLinkedLevelSO(e.levelSOUnlocked);
@@ -151,7 +182,7 @@ public class Portal : MonoBehaviour
             return;
         }
 
-        if(isHUBTeleporter && (MetaProgressionManager.Instance.GetLevelUnlocked(linkedLevelSOList[0]) || DEBUGMODE)) {
+        if (isHUBTeleporter && (MetaProgressionManager.Instance.GetLevelUnlocked(linkedLevelSOList[0]) || DEBUGMODE)) {
             OnPlayerInteractedWithPortalFromHub?.Invoke(this, EventArgs.Empty);
             return;
         }
@@ -340,6 +371,8 @@ public class Portal : MonoBehaviour
     }
 
     public void UnlockOrActivatePortal() {
+        Debug.Log(this + " UnlockOrActivatePortal ");
+
         if (!portalUnlocked) {
             // UnlockPortal
             gameObject.SetActive(true);

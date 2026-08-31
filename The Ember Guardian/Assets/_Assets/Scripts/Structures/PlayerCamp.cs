@@ -593,4 +593,12 @@ public class PlayerCamp : MonoBehaviour
     public List<StructureLocation> GetAllStructureLocations() {
         return allStructureLocations;
     }
+
+    public Vector3 GetRightBarricade3Position() {
+        return rightBarricade3Position;
+    }
+
+    public Vector3 GetLeftBarricade3Position() {
+        return leftBarricade3Position;
+    }
 }

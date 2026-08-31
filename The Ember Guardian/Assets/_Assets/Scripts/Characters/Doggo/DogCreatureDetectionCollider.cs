@@ -13,7 +13,9 @@ public class DogCreatureDetectionCollider : MonoBehaviour
     private CircleCollider2D detectionCollider;
 
     private float detectionColliderRadius_Day = 14f;
+    private float detectionColliderRadius_Day_Robodog = 20f;
     private float detectionColliderRadius_Night = 7f;
+    private float detectionColliderRadius_Night_Robodog = 10f;
 
     public event EventHandler OnAmbushDetected;
     public event EventHandler OnNoAmbushDetected;
@@ -22,6 +24,7 @@ public class DogCreatureDetectionCollider : MonoBehaviour
         detectionCollider = GetComponent<CircleCollider2D>();
 
     }
+
     private void Start() {
         if(DayNightManager.Instance != null) {
             DayNightManager.Instance.OnNightStart += DayNightManager_OnNightStart;
@@ -34,10 +37,18 @@ public class DogCreatureDetectionCollider : MonoBehaviour
 
     private void DayNightManager_OnDayStart(object sender, System.EventArgs e) {
         detectionCollider.radius = detectionColliderRadius_Day;
+
+        if(Dog.Instance.GetDogType() == Dog.DogType.Robodog) {
+            detectionCollider.radius = detectionColliderRadius_Day_Robodog;
+        }
     }
 
     private void DayNightManager_OnNightStart(object sender, System.EventArgs e) {
         detectionCollider.radius = detectionColliderRadius_Night;
+
+        if (Dog.Instance.GetDogType() == Dog.DogType.Robodog) {
+            detectionCollider.radius = detectionColliderRadius_Night_Robodog;
+        }
     }
 
     private void OnTriggerEnter2D(Collider2D collision) {

@@ -89,9 +89,11 @@ public class HunterJob : WorkerJob {
 
     protected override void Start() {
         base.Start();
+
         ScavengableObstacle.OnAnyScavengableObstacleActivatedMining += ScavengableObstacle_OnAnyScavengableObstacleActivatedMining;
         ScavengableObstacle.OnAnyObstacleBuilt += ScavengableObstacle_OnAnyObstacleBuilt;
         ScavengableObstacle.OnAnyScavengableObstacleDeActivatedMining += ScavengableObstacle_OnAnyScavengableObstacleDeActivatedMining;
+        
         worker.OnMobDied += Worker_OnMobDied;
         worker.OnSideAssigned += Worker_OnSideAssigned;
     }
@@ -123,9 +125,7 @@ public class HunterJob : WorkerJob {
                     };
                 }
             }
-
         }
-
 
         if(dayHunterStates.Contains(state)) {
             // The current state is a "Day" state
@@ -805,11 +805,11 @@ public class HunterJob : WorkerJob {
     }
 
     public void TryAssignWorldTower() {
-        if (assignedTower != null) return;
-
         if (PlayerCamp.Instance.GetAvailableWorldTowers(escortDestination) != 0) {
             assignedTower = PlayerCamp.Instance.GetClosestAvailableWorldTower(escortDestination, transform.position);
             assignedTower.AssignWorker(worker);
+        } else {
+            assignedTower = null;
         }
 
     }
@@ -864,6 +864,12 @@ public class HunterJob : WorkerJob {
 
     private void ChangeState(HunterState newState) {
         if (newState == state) return;
+
+        //if (DayNightManager.Instance.GetDayNightCycleState() == DayNightManager.State.Night || DayNightManager.Instance.GetDayNightCycleState() == DayNightManager.State.Dusk) {
+        //    if() {
+        //        newState = HunterState.headingToGuard;
+        //    }
+        //}
 
         //Debug.Log("ChangeState " + newState);
         previousState = state;
@@ -1013,13 +1019,26 @@ public class HunterJob : WorkerJob {
     private void ScavengableObstacle_OnAnyObstacleBuilt(object sender, EventArgs e) {
         escorting = false;
         workerAI.SetEscorting(false);
-        ChangeState(HunterState.idle);
+
+        if (DayNightManager.Instance.GetDayNightCycleState() == DayNightManager.State.Night || DayNightManager.Instance.GetDayNightCycleState() == DayNightManager.State.Dusk) {
+            ChangeState(HunterState.headingToGuard);
+        } else {
+            ChangeState(HunterState.idle);
+        }
+
+
     }
 
     private void ScavengableObstacle_OnAnyScavengableObstacleDeActivatedMining(object sender, EventArgs e) {
         escorting = false;
         ChangeState(HunterState.idle);
-        workerAI.SetEscorting(false);
+
+        if (DayNightManager.Instance.GetDayNightCycleState() == DayNightManager.State.Night || DayNightManager.Instance.GetDayNightCycleState() == DayNightManager.State.Dusk) {
+            ChangeState(HunterState.headingToGuard);
+        }
+        else {
+            ChangeState(HunterState.idle);
+        }
     }
 
     private void OnDisable() {
