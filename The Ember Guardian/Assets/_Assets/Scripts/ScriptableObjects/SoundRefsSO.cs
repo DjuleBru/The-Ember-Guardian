@@ -89,6 +89,10 @@ public class SoundRefsSO : ScriptableObject
     public AudioClip campEdit_GridHoveredWithStructure;
     public AudioClip campEdit_GridHoveredWhileMovingBlueprint;
     public AudioClip campEdit_BlueprintFailedAddedMaxAmount;
+    public AudioClip campEdit_Undo;
+    public AudioClip campEdit_LayoutCopied;
+    public AudioClip campEdit_LayoutPasted;
+    public AudioClip campEdit_SlotLoaded;
 
     public AudioClip hubChestOpen;
     public AudioClip hubChestClose;

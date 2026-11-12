@@ -27,10 +27,10 @@ public class PlayerAim : MonoBehaviour
     
     private bool autoAimActive;
     private bool autoAiming;
-    [SerializeField] private float autoAimSnapSmoothSpeed = 10f;
-    [SerializeField] private float minAutoAimSnapSpeed = 5f;
-    [SerializeField] private float maxAutoAimSnapSpeed = 15f;
-    [SerializeField] private float maxTargetVelocityForSnap = 10f; // vitesse max à partir de laquelle on atteint la snap speed max
+
+    [SerializeField, Range(0f, 0.9f)] private float aimAssistStrength = 0.6f;
+    [SerializeField, Range(0.1f, 1f)] private float aimAssistTargetStickiness = 0.7f;
+
     [SerializeField] private float autoAimConeAngle = 12.5f; // Angle du cône de visée autour de la direction de visée
     [SerializeField] private float maxAutoAimConeAngle = 30f; // Angle max du cône de visée si l'ennemi est très proche
     [SerializeField] private float distanceToHaveMinAutoAimConeAngle = 10f; // Distance à partir de laquelle on considère que l’ennemi est "loin"
@@ -203,6 +203,16 @@ public class PlayerAim : MonoBehaviour
         if (magnitude > GameInput.gamepadDeadzone) {
             Vector3 targetDir = new Vector3(lookInput.x, lookInput.y, 0f).normalized;
 
+            // Aim assist: bend the stick direction toward the enemy, only while the stick is used
+            if (autoAimActive) {
+                float stickAngle = Mathf.Atan2(targetDir.y, targetDir.x) * Mathf.Rad2Deg;
+                float assistedAngle = ApplyAimAssist(stickAngle);
+                targetDir = new Vector3(Mathf.Cos(assistedAngle * Mathf.Deg2Rad), Mathf.Sin(assistedAngle * Mathf.Deg2Rad), 0f);
+            }
+            else {
+                SetAimAssistTarget(null);
+            }
+
             // --- Ajout du filtre anti-jitter ---
             float angleDiff = Vector3.Angle(previousGamepadAim, targetDir);
 
@@ -212,24 +222,22 @@ public class PlayerAim : MonoBehaviour
                 previousGamepadAim = aimDir;
             }
             else {
-                // Si le stick ne bouge presque pas, garde la direction précédente
+                // Si le stick ne bouge presque pas, garde la direction precedente
                 aimDir = previousGamepadAim;
             }
         }
         else {
-            // Utiliser la direction du déplacement quand le stick est au repos *si l'option est activée*
+            // Stick released: no assist, so the aim never stays locked on an enemy
+            SetAimAssistTarget(null);
+
+            // Utiliser la direction du deplacement quand le stick est au repos *si l'option est activee*
             if (autoAimOnMovement) {
                 float restingPosition = PlayerMovement.Instance.GetCurrentMoveDir();
-                if(restingPosition != 0) {
+                if (restingPosition != 0) {
                     aimDir = Vector3.Lerp(previousGamepadAim, new Vector3(restingPosition, 0f, 0f), Time.deltaTime * returnToRestSpeed);
                     previousGamepadAim = aimDir;
-                } 
+                }
             }
-        }
-
-        Vector2 autoAimTargetPos = Vector2.zero;
-        if (autoAimActive) {
-            autoAimTargetPos = HandleAutoAim();
         }
 
         HandleXScale();
@@ -239,22 +247,16 @@ public class PlayerAim : MonoBehaviour
 
         // Ajustement dynamique de la distance du curseur
         float stickIntensity = Mathf.Clamp01(lookInput.magnitude);
-        // Distance max dépend du stick (.5f * range pour au repos, .9f*range si poussé)
+        // Distance max depend du stick (.5f * range pour au repos, .9f*range si pousse)
         float baseDistanceFactor = Mathf.Lerp(restingCursorDistanceMultiplier, activeAimCursorDistanceMultiplier, stickIntensity);
 
         currentCursorDistanceFactor = Mathf.Lerp(currentCursorDistanceFactor, baseDistanceFactor, Time.deltaTime * cursorLerpSpeed);
 
         float weaponRangeClamped = Mathf.Clamp(weaponRange, 0, maxWeaponRangeForGamepadAim);
         // Position finale du viseur
-        if (autoAimTargetPos != Vector2.zero) {
-            // Snap direct sur l’ennemi auto-aimé
-            virtualMousePosition = Vector3.Lerp(virtualMousePosition, autoAimTargetPos, Time.deltaTime * autoAimSnapSmoothSpeed);
-        }
-        else {
-            virtualMousePosition = rayOrigin + (Vector3)(aimDir.normalized * weaponRangeClamped * currentCursorDistanceFactor);
-        }
+        virtualMousePosition = rayOrigin + (Vector3)(aimDir.normalized * weaponRangeClamped * currentCursorDistanceFactor);
 
-        // Position finale du réticule d’arme (autour du pointeur)
+        // Position finale du reticule d'arme (autour du pointeur)
         weaponReticleWorldPos = HandleEffectiveAimPosition(virtualMousePosition);
 
         if (limitAimAngle) {
@@ -265,7 +267,7 @@ public class PlayerAim : MonoBehaviour
             weaponReticleTransform.position = weaponReticleWorldPos;
         }
 
-        // Direction réelle (utilisable pour les tirs)
+        // Direction reelle (utilisable pour les tirs)
         Vector3 effectiveDir = (weaponReticleWorldPos - gunTransform.position).normalized;
         effectiveAimAngle = Mathf.Atan2(effectiveDir.y, effectiveDir.x) * Mathf.Rad2Deg;
 
@@ -275,6 +277,8 @@ public class PlayerAim : MonoBehaviour
     }
 
     private void HandleAimMouse() {
+        SetAimAssistTarget(null);
+
         Vector3 mousePosition = GetMouseWorldPosition();
         Vector3 dirToMouse = mousePosition - gunTransform.position;
 
@@ -439,27 +443,26 @@ public class PlayerAim : MonoBehaviour
         }
     }
 
-    private Vector2 HandleAutoAim() {
-        Collider2D[] hitEnemies = Physics2D.OverlapCircleAll(transform.position, detectionRange, enemyLayer);
+    private float ApplyAimAssist(float stickAngle) {
+        Vector2 origin = gunTransform.position;
+        Vector2 stickDir = new Vector2(Mathf.Cos(stickAngle * Mathf.Deg2Rad), Mathf.Sin(stickAngle * Mathf.Deg2Rad));
 
-        Transform target = null;
-        float closestAngle = float.MaxValue;
+        Collider2D[] hitEnemies = Physics2D.OverlapCircleAll(origin, detectionRange, enemyLayer);
 
-        Vector2 directionToEnemy = Vector2.zero;
-        Vector2 closestEnemyAutoAimColliderPosition = Vector2.zero;
+        Transform bestTarget = null;
+        float bestScore = float.MaxValue;
+        float bestAngleToEnemy = 0f;
+        float bestConeAngle = 0f;
+        Vector2 bestEnemyPos = Vector2.zero;
 
-        float closestDistance = float.MaxValue;
-
-        Rigidbody2D enemyRb = null;
-
-        foreach (var enemy in hitEnemies) {
-            CreatureAutoAimCollider autoAimCollider = enemy.gameObject.GetComponent<CreatureAutoAimCollider>();
+        foreach (Collider2D enemy in hitEnemies) {
+            CreatureAutoAimCollider autoAimCollider = enemy.GetComponent<CreatureAutoAimCollider>();
             if (autoAimCollider == null) continue;
 
             Creature creature = enemy.GetComponentInParent<Creature>();
-            if(creature != null) {
-                 if (creature.GetDead()) continue;
-                 if (SettingsManager.Instance.GetAutoAimMode() == SettingsManager.AutoAimMode.FlyingOnly && !creature.GetCreatureSO().flying) continue;
+            if (creature != null) {
+                if (creature.GetDead()) continue;
+                if (SettingsManager.Instance.GetAutoAimMode() == SettingsManager.AutoAimMode.FlyingOnly && !creature.GetCreatureSO().flying) continue;
             }
 
             CreatureSpawnerContinuous creatureSpawner = enemy.GetComponentInParent<CreatureSpawnerContinuous>();
@@ -467,80 +470,61 @@ public class PlayerAim : MonoBehaviour
                 if (creatureSpawner.GetDead()) continue;
             }
 
-            Vector3 autoAimPos = autoAimCollider.GetAutoAimPosition();
-            float distanceToEnemy = Vector2.Distance(autoAimPos, transform.position);
+            Vector2 enemyPos = autoAimCollider.GetAutoAimPosition();
+            float distanceToEnemy = Vector2.Distance(origin, enemyPos);
             if (distanceToEnemy > weaponRange) continue;
 
-            enemyRb = enemy.attachedRigidbody;
-            Vector2 enemyVelocity = Vector2.zero;
-            if (enemyRb != null) {
-                enemyVelocity = enemyRb.velocity;
+            float coneT = Mathf.InverseLerp(distanceToHaveMinAutoAimConeAngle, distanceToHaveMaxAutoAimConeAngle, distanceToEnemy);
+            float coneAngle = Mathf.Lerp(autoAimConeAngle, maxAutoAimConeAngle, coneT);
+
+            float angleToEnemy = Vector2.Angle(stickDir, enemyPos - origin);
+            if (angleToEnemy >= coneAngle) continue;
+
+            // Ignore enemies behind walls
+            if (Physics2D.Linecast(origin, enemyPos, groundLayer)) continue;
+
+            // Keep the current target unless another one is clearly better
+            float score = angleToEnemy;
+            if (enemy.transform == currentAutoAimTarget) {
+                score *= aimAssistTargetStickiness;
             }
 
-            // --- Temps de trajet estimé ---
-            float projectileSpeed = weaponProjectileSpeed;
-            float travelTime = distanceToEnemy / Mathf.Max(1f, projectileSpeed);
+            if (score >= bestScore) continue;
 
-            // --- Position prédite ---
-            //Debug.Log(enemyVelocity);
-            Vector2 predictedPos = (Vector2)autoAimPos + enemyVelocity * travelTime;
-
-            // Direction vers la position prédite
-            Vector2 dirToEnemy = (predictedPos - (Vector2)transform.position).normalized;
-
-            //Vector2 dirToEnemy = (autoAimPos - transform.position).normalized;
-            float dynamicConeAngle = Mathf.Lerp(autoAimConeAngle,maxAutoAimConeAngle,Mathf.InverseLerp(distanceToHaveMinAutoAimConeAngle, distanceToHaveMaxAutoAimConeAngle, distanceToEnemy));
-
-            float angleToEnemy = Vector2.Angle(aimDir, dirToEnemy);
-
-            if (angleToEnemy < dynamicConeAngle) {
-                // ICI : on prend le plus proche dans le cône
-                if (distanceToEnemy < closestDistance) {
-                    closestDistance = distanceToEnemy;
-                    target = enemy.transform;
-                    //closestEnemyAutoAimColliderPosition = autoAimPos;
-                    closestEnemyAutoAimColliderPosition = predictedPos;
-                }
-            }
-
-            if (target != null) {
-                currentAutoAimTarget = target;
-            }
-            else {
-                currentAutoAimTarget = null;
-            }
+            bestScore = score;
+            bestTarget = enemy.transform;
+            bestAngleToEnemy = angleToEnemy;
+            bestConeAngle = coneAngle;
+            bestEnemyPos = enemyPos;
         }
 
-        if (target != null) {
-            Vector2 playerPosition = gunTransform.position;
-            Vector2 directionToTarget = (closestEnemyAutoAimColliderPosition - playerPosition).normalized;
-            aimDir = directionToTarget;
+        SetAimAssistTarget(bestTarget);
 
-            // Calcul de la vitesse de la cible
-            float targetSpeed = 0f;
-            if (enemyRb != null) {
-                targetSpeed = enemyRb.velocity.magnitude;
-            }
-
-            // Interpolation entre vitesse min et max
-            float t = Mathf.Clamp01(targetSpeed / maxTargetVelocityForSnap);
-            autoAimSnapSmoothSpeed = Mathf.Lerp(minAutoAimSnapSpeed, maxAutoAimSnapSpeed, t);
-
-            if(!autoAiming) {
-                OnAutoAimStarted?.Invoke(this, EventArgs.Empty);
-                autoAiming = true;
-            }
-
-            // Snap visuel
-            return closestEnemyAutoAimColliderPosition;
-        } else {
-            if (autoAiming) {
-                OnAutoAimEnded?.Invoke(this, EventArgs.Empty);
-                autoAiming = false;
-            }
+        if (bestTarget == null) {
+            return stickAngle;
         }
 
-        return Vector2.zero;
+        Vector2 dirToEnemy = bestEnemyPos - origin;
+        float enemyAngle = Mathf.Atan2(dirToEnemy.y, dirToEnemy.x) * Mathf.Rad2Deg;
+
+        // Weight is 0 at the cone edge, so the assist never pops in
+        float weight = Mathf.SmoothStep(0f, 1f, 1f - bestAngleToEnemy / bestConeAngle);
+        float angleDelta = Mathf.DeltaAngle(stickAngle, enemyAngle);
+
+        return stickAngle + angleDelta * weight * aimAssistStrength;
+    }
+
+    private void SetAimAssistTarget(Transform target) {
+        currentAutoAimTarget = target;
+
+        if (target != null && !autoAiming) {
+            autoAiming = true;
+            OnAutoAimStarted?.Invoke(this, EventArgs.Empty);
+        }
+        else if (target == null && autoAiming) {
+            autoAiming = false;
+            OnAutoAimEnded?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     private void SelectNextRandomTargetForWeaponPointer() {

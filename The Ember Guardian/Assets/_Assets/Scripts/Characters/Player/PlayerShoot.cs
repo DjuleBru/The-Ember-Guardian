@@ -2,6 +2,7 @@ using Mono.CSharp;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.ComponentModel;
 using UnityEditor;
 using UnityEngine;
 
@@ -37,11 +38,11 @@ public class PlayerShoot : MonoBehaviour
     public event EventHandler OnSecondaryWeaponChanged;
     public event EventHandler OnPlayerWeaponReplaced;
 
-    public event EventHandler OnWeaponSecondaryAbilityStarted;
-    public event EventHandler OnWeaponSecondaryAbilityEnded;
+    public event EventHandler<OnGunSecondaryFireModeActivatedEventArgs> OnWeaponSecondaryAbilityStarted;
+    public event EventHandler<OnGunSecondaryFireModeActivatedEventArgs> OnWeaponSecondaryAbilityEnded;
     public event EventHandler OnPlayerAimedSightStarted;
     public event EventHandler OnPlayerAimedSightEnded;
-    public event EventHandler OnPlayerSwitchedFireMode;
+    public event EventHandler<OnGunSecondaryFireModeActivatedEventArgs> OnPlayerSwitchedFireMode;
     public event EventHandler OnPlayerOverclockedSMGStarted;
     public event EventHandler OnPlayerOverclockedSMGStopped;
     public event EventHandler OnPlayerFocusBlastStarted;
@@ -63,7 +64,9 @@ public class PlayerShoot : MonoBehaviour
     public class OnPlayerSwappedGunEventArgs : EventArgs {
         public bool triggerSFX;
     }
-
+    public class OnGunSecondaryFireModeActivatedEventArgs : EventArgs {
+        public bool triggerSFX = true;
+    }
     private float handlingLMGTime = .9f;
     private float setupLMGTime = .75f;
     private float removeLMGTime = .4f;
@@ -160,6 +163,7 @@ public class PlayerShoot : MonoBehaviour
     private GunSO primaryGunSO;
     private GunSO secondayGunSO;
     private List<GunSO> replacedGunSOList = new List<GunSO>();
+    private Dictionary<GunSO.GunType, bool> savedSecondaryFireModeDictionary = new Dictionary<GunSO.GunType, bool>();
 
     [SerializeField] private List<Gun> allGunsList;
     [SerializeField] private List<GunSO> allGunSOList;
@@ -330,7 +334,7 @@ public class PlayerShoot : MonoBehaviour
 
                 if (secondaryAbilityActive) {
                     OnPlayerSetupLMGBipod?.Invoke(this, EventArgs.Empty);
-                    OnWeaponSecondaryAbilityStarted?.Invoke(this, EventArgs.Empty);
+                    OnWeaponSecondaryAbilityStarted?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
                 }
                 else {
                     RemoveLMGBipod(false);
@@ -853,14 +857,14 @@ public class PlayerShoot : MonoBehaviour
 
                 if (rifleSemiAutoModeActive) {
                     automaticWeapon = true;
-                    OnWeaponSecondaryAbilityStarted?.Invoke(this, EventArgs.Empty);
+                    OnWeaponSecondaryAbilityStarted?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
                 }
                 else {
                     automaticWeapon = false;
-                    OnWeaponSecondaryAbilityEnded?.Invoke(this, EventArgs.Empty);
+                    OnWeaponSecondaryAbilityEnded?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
                 }
 
-                OnPlayerSwitchedFireMode?.Invoke(this, EventArgs.Empty);
+                OnPlayerSwitchedFireMode?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
             }
 
             if (secondarySecondaryAbilityEquipped) {
@@ -871,14 +875,14 @@ public class PlayerShoot : MonoBehaviour
                     loadingShotHeldGunTime = .5f;
                     loadingShotTime = loadingShotHeldGunTime;
                     loadingShotTimer = 0;
-                    OnWeaponSecondaryAbilityStarted?.Invoke(this, EventArgs.Empty);
+                    OnWeaponSecondaryAbilityStarted?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
                 }
                 else {
                     shotNeedsLoading = false;
-                    OnWeaponSecondaryAbilityEnded?.Invoke(this, EventArgs.Empty);
+                    OnWeaponSecondaryAbilityEnded?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
                 }
 
-                OnPlayerSwitchedFireMode?.Invoke(this, EventArgs.Empty);
+                OnPlayerSwitchedFireMode?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
             }
 
         }
@@ -903,7 +907,7 @@ public class PlayerShoot : MonoBehaviour
                 shotLoaded = false;
 
                 OnPlayerFocusBlastStarted?.Invoke(this, EventArgs.Empty);
-                OnWeaponSecondaryAbilityStarted?.Invoke(this, EventArgs.Empty);
+                OnWeaponSecondaryAbilityStarted?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
                 secondaryAbilityActive = true;
             }
 
@@ -913,14 +917,14 @@ public class PlayerShoot : MonoBehaviour
 
                 if (shotgunSemiAutoModeActive) {
                     automaticWeapon = true;
-                    OnWeaponSecondaryAbilityStarted?.Invoke(this, EventArgs.Empty);
+                    OnWeaponSecondaryAbilityStarted?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
                 }
                 else {
                     automaticWeapon = false;
-                    OnWeaponSecondaryAbilityEnded?.Invoke(this, EventArgs.Empty);
+                    OnWeaponSecondaryAbilityEnded?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
                 }
 
-                OnPlayerSwitchedFireMode?.Invoke(this, EventArgs.Empty);
+                OnPlayerSwitchedFireMode?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
 
             }
           
@@ -933,7 +937,7 @@ public class PlayerShoot : MonoBehaviour
                 PlayerStats.Instance.BuffShootCooldown(shootCooldownBuffValue);
 
                 OnPlayerOverclockedSMGStarted?.Invoke(this, EventArgs.Empty);
-                OnWeaponSecondaryAbilityStarted?.Invoke(this, EventArgs.Empty);
+                OnWeaponSecondaryAbilityStarted?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
                 secondaryAbilityActive = true;
             }
 
@@ -941,13 +945,13 @@ public class PlayerShoot : MonoBehaviour
                 smgPoisonRoundsActive = !smgPoisonRoundsActive;
 
                 if (smgPoisonRoundsActive) {
-                    OnWeaponSecondaryAbilityStarted?.Invoke(this, EventArgs.Empty);
+                    OnWeaponSecondaryAbilityStarted?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
                 }
                 else {
-                    OnWeaponSecondaryAbilityEnded?.Invoke(this, EventArgs.Empty);
+                    OnWeaponSecondaryAbilityEnded?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
                 }
 
-                OnPlayerSwitchedFireMode?.Invoke(this, EventArgs.Empty);
+                OnPlayerSwitchedFireMode?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
             }
             
         }
@@ -955,7 +959,7 @@ public class PlayerShoot : MonoBehaviour
         if (heldGun.GetGunSO().gunType == GunSO.GunType.Sniper) {
             if(!secondarySecondaryAbilityEquipped) {
                 OnPlayerAimedSightStarted?.Invoke(this, EventArgs.Empty);
-                OnWeaponSecondaryAbilityStarted?.Invoke(this, EventArgs.Empty);
+                OnWeaponSecondaryAbilityStarted?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
                 secondaryAbilityActive = true;
             }
 
@@ -966,14 +970,14 @@ public class PlayerShoot : MonoBehaviour
                     shotNeedsLoading = true;
                     loadingShotHeldGunTime = 1.025f;
                     loadingShotTime = 1.025f;
-                    OnWeaponSecondaryAbilityStarted?.Invoke(this, EventArgs.Empty);
+                    OnWeaponSecondaryAbilityStarted?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
                 }
                 else {
                     shotNeedsLoading = false;
-                    OnWeaponSecondaryAbilityEnded?.Invoke(this, EventArgs.Empty);
+                    OnWeaponSecondaryAbilityEnded?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
                 }
 
-                OnPlayerSwitchedFireMode?.Invoke(this, EventArgs.Empty);
+                OnPlayerSwitchedFireMode?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
             }
 
         }
@@ -993,7 +997,7 @@ public class PlayerShoot : MonoBehaviour
                     gunKnockback = 1f;
 
                     OnPlayerEmptyRevolverMagStart?.Invoke(this, EventArgs.Empty);
-                    OnWeaponSecondaryAbilityStarted?.Invoke(this, EventArgs.Empty);
+                    OnWeaponSecondaryAbilityStarted?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
 
                     secondaryAbilityActive = true;
                     emptyingRevolverMag = true;
@@ -1006,13 +1010,13 @@ public class PlayerShoot : MonoBehaviour
                 revolverBouncingBulletsActive = !revolverBouncingBulletsActive;
 
                 if (revolverBouncingBulletsActive) {
-                    OnWeaponSecondaryAbilityStarted?.Invoke(this, EventArgs.Empty);
+                    OnWeaponSecondaryAbilityStarted?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
                 }
                 else {
-                    OnWeaponSecondaryAbilityEnded?.Invoke(this, EventArgs.Empty);
+                    OnWeaponSecondaryAbilityEnded?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
                 }
 
-                OnPlayerSwitchedFireMode?.Invoke(this, EventArgs.Empty);
+                OnPlayerSwitchedFireMode?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
             }
           
 
@@ -1025,26 +1029,26 @@ public class PlayerShoot : MonoBehaviour
                 projectileExplodesOnPlayerClick = true;
 
                 if (projectileExplodesOnPlayerClickModeActive) {
-                    OnWeaponSecondaryAbilityStarted?.Invoke(this, EventArgs.Empty);
+                    OnWeaponSecondaryAbilityStarted?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
                 }
                 else {
-                    OnWeaponSecondaryAbilityEnded?.Invoke(this, EventArgs.Empty);
+                    OnWeaponSecondaryAbilityEnded?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
                 }
 
-                OnPlayerSwitchedFireMode?.Invoke(this, EventArgs.Empty);
+                OnPlayerSwitchedFireMode?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
             }
             
             if(secondarySecondaryAbilityEquipped) {
                 grenadeLauncherMultipleGrenadesActive = !grenadeLauncherMultipleGrenadesActive;
 
                 if (grenadeLauncherMultipleGrenadesActive) {
-                    OnWeaponSecondaryAbilityStarted?.Invoke(this, EventArgs.Empty);
+                    OnWeaponSecondaryAbilityStarted?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
                 }
                 else {
-                    OnWeaponSecondaryAbilityEnded?.Invoke(this, EventArgs.Empty);
+                    OnWeaponSecondaryAbilityEnded?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
                 }
 
-                OnPlayerSwitchedFireMode?.Invoke(this, EventArgs.Empty);
+                OnPlayerSwitchedFireMode?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
             }
 
         }
@@ -1058,7 +1062,7 @@ public class PlayerShoot : MonoBehaviour
                     PlayerAim.Instance.SetGunStraight();
                     PlayerAim.Instance.SetLimitAimAngle(true, lmgBipodAimAngleLimit);
                     OnPlayerSetupLMGStarted?.Invoke(this, EventArgs.Empty);
-                    OnPlayerSwitchedFireMode?.Invoke(this, EventArgs.Empty);
+                    OnPlayerSwitchedFireMode?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
 
                     settingUpLMG = true;
                     setupLMGTimer = 0f;
@@ -1075,7 +1079,7 @@ public class PlayerShoot : MonoBehaviour
                     OnPlayerSetupLMGStopped?.Invoke(this, new OnPlayerResetLMGBipodEventArgs {
                         removeBecauseDied = false
                     });
-                    OnPlayerSwitchedFireMode?.Invoke(this, EventArgs.Empty);
+                    OnPlayerSwitchedFireMode?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
 
                     settingUpLMG = true;
                     setupLMGTimer = 0f;
@@ -1091,13 +1095,13 @@ public class PlayerShoot : MonoBehaviour
                 blastingLMGModeActive = !blastingLMGModeActive;
 
                 if (blastingLMGModeActive) {
-                    OnWeaponSecondaryAbilityStarted?.Invoke(this, EventArgs.Empty);
+                    OnWeaponSecondaryAbilityStarted?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
                 }
                 else {
-                    OnWeaponSecondaryAbilityEnded?.Invoke(this, EventArgs.Empty);
+                    OnWeaponSecondaryAbilityEnded?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
                 }
 
-                OnPlayerSwitchedFireMode?.Invoke(this, EventArgs.Empty);
+                OnPlayerSwitchedFireMode?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
 
             }
 
@@ -1107,26 +1111,26 @@ public class PlayerShoot : MonoBehaviour
             if(!secondarySecondaryAbilityEquipped) {
                 aaGunSpawnsChildProjectiles = !aaGunSpawnsChildProjectiles;
 
-                OnPlayerSwitchedFireMode?.Invoke(this, EventArgs.Empty);
+                OnPlayerSwitchedFireMode?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
 
                 if (aaGunSpawnsChildProjectiles) {
-                    OnWeaponSecondaryAbilityStarted?.Invoke(this, EventArgs.Empty);
+                    OnWeaponSecondaryAbilityStarted?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
                 }
                 else {
-                    OnWeaponSecondaryAbilityEnded?.Invoke(this, EventArgs.Empty);
+                    OnWeaponSecondaryAbilityEnded?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
                 }
             }
            
             if(secondarySecondaryAbilityEquipped) {
                 aaGunSpawnsMines = !aaGunSpawnsMines;
 
-                OnPlayerSwitchedFireMode?.Invoke(this, EventArgs.Empty);
+                OnPlayerSwitchedFireMode?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
 
                 if (aaGunSpawnsMines) {
-                    OnWeaponSecondaryAbilityStarted?.Invoke(this, EventArgs.Empty);
+                    OnWeaponSecondaryAbilityStarted?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
                 }
                 else {
-                    OnWeaponSecondaryAbilityEnded?.Invoke(this, EventArgs.Empty);
+                    OnWeaponSecondaryAbilityEnded?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
                 }
             }
 
@@ -1136,31 +1140,31 @@ public class PlayerShoot : MonoBehaviour
             if(!secondarySecondaryAbilityEquipped) {
                 rocketLauncherSpawnsMiniRockets = !rocketLauncherSpawnsMiniRockets;
 
-                OnPlayerSwitchedFireMode?.Invoke(this, EventArgs.Empty);
+                OnPlayerSwitchedFireMode?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
 
                 if (rocketLauncherSpawnsMiniRockets) {
-                    OnWeaponSecondaryAbilityStarted?.Invoke(this, EventArgs.Empty);
+                    OnWeaponSecondaryAbilityStarted?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
                 }
                 else {
-                    OnWeaponSecondaryAbilityEnded?.Invoke(this, EventArgs.Empty);
+                    OnWeaponSecondaryAbilityEnded?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
                 }
             }
            
             if(secondarySecondaryAbilityEquipped) {
                 rocketLauncherNukeModeActive = !rocketLauncherNukeModeActive;
 
-                OnPlayerSwitchedFireMode?.Invoke(this, EventArgs.Empty);
+                OnPlayerSwitchedFireMode?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
 
                 if (rocketLauncherNukeModeActive) {
                     shotNeedsLoading = true;
                     loadingShotHeldGunTime = 1.5f;
                     loadingShotTime = 1.5f;
                     loadedShotFiredIfNotFullyLoaded = true;
-                    OnWeaponSecondaryAbilityStarted?.Invoke(this, EventArgs.Empty);
+                    OnWeaponSecondaryAbilityStarted?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
                 }
                 else {
                     shotNeedsLoading = false;
-                    OnWeaponSecondaryAbilityEnded?.Invoke(this, EventArgs.Empty);
+                    OnWeaponSecondaryAbilityEnded?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
                 }
 
             }
@@ -1172,33 +1176,33 @@ public class PlayerShoot : MonoBehaviour
                 silencerActive = !silencerActive;
 
                 if (silencerActive) {
-                    OnWeaponSecondaryAbilityStarted?.Invoke(this, EventArgs.Empty);
+                    OnWeaponSecondaryAbilityStarted?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
                 }
                 else {
-                    OnWeaponSecondaryAbilityEnded?.Invoke(this, EventArgs.Empty);
+                    OnWeaponSecondaryAbilityEnded?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
                 }
 
-                OnPlayerSwitchedFireMode?.Invoke(this, EventArgs.Empty);
+                OnPlayerSwitchedFireMode?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
             } 
 
             if(secondarySecondaryAbilityEquipped) {
                 pistolExplosiveBulletsActive = !pistolExplosiveBulletsActive;
 
                 if (pistolExplosiveBulletsActive) {
-                    OnWeaponSecondaryAbilityStarted?.Invoke(this, EventArgs.Empty);
+                    OnWeaponSecondaryAbilityStarted?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
                 }
                 else {
-                    OnWeaponSecondaryAbilityEnded?.Invoke(this, EventArgs.Empty);
+                    OnWeaponSecondaryAbilityEnded?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
                 }
 
-                OnPlayerSwitchedFireMode?.Invoke(this, EventArgs.Empty);
+                OnPlayerSwitchedFireMode?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
             }
            
         }
 
         if (heldGun.GetGunSO().gunType == GunSO.GunType.MiniGun) {
             if(!secondarySecondaryAbilityEquipped) {
-                OnWeaponSecondaryAbilityStarted?.Invoke(this, EventArgs.Empty);
+                OnWeaponSecondaryAbilityStarted?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
                 secondaryAbilityActive = true;
             }
 
@@ -1206,13 +1210,13 @@ public class PlayerShoot : MonoBehaviour
                 minigunExplosiveBulletsActive = !minigunExplosiveBulletsActive;
 
                 if (minigunExplosiveBulletsActive) {
-                    OnWeaponSecondaryAbilityStarted?.Invoke(this, EventArgs.Empty);
+                    OnWeaponSecondaryAbilityStarted?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
                 }
                 else {
-                    OnWeaponSecondaryAbilityEnded?.Invoke(this, EventArgs.Empty);
+                    OnWeaponSecondaryAbilityEnded?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
                 }
 
-                OnPlayerSwitchedFireMode?.Invoke(this, EventArgs.Empty);
+                OnPlayerSwitchedFireMode?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
             }
 
         }
@@ -1228,7 +1232,7 @@ public class PlayerShoot : MonoBehaviour
 
             if (heldGun.GetGunSO().gunType == GunSO.GunType.Sniper) {
                 OnPlayerAimedSightEnded?.Invoke(this, EventArgs.Empty);
-                OnWeaponSecondaryAbilityEnded?.Invoke(this, EventArgs.Empty);
+                OnWeaponSecondaryAbilityEnded?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
                 secondaryAbilityActive = false;
             }
 
@@ -1237,7 +1241,7 @@ public class PlayerShoot : MonoBehaviour
                 if(!secondarySecondaryAbilityEquipped) {
                     loadingShot = false;
                     OnPlayerFocusBlastStopped?.Invoke(this, EventArgs.Empty);
-                    OnWeaponSecondaryAbilityEnded?.Invoke(this, EventArgs.Empty);
+                    OnWeaponSecondaryAbilityEnded?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
                     secondaryAbilityActive = false;
                 }
               
@@ -1248,14 +1252,14 @@ public class PlayerShoot : MonoBehaviour
                     float shootCooldownBuffValue = 1.4f;
                     PlayerStats.Instance.DebuffShootCooldown(shootCooldownBuffValue);
                     OnPlayerOverclockedSMGStopped?.Invoke(this, EventArgs.Empty);
-                    OnWeaponSecondaryAbilityEnded?.Invoke(this, EventArgs.Empty);
+                    OnWeaponSecondaryAbilityEnded?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
                     secondaryAbilityActive = false;
                 }
 
             }
 
             if (heldGun.GetGunSO().gunType == GunSO.GunType.MiniGun) {
-                OnWeaponSecondaryAbilityEnded?.Invoke(this, EventArgs.Empty);
+                OnWeaponSecondaryAbilityEnded?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
                 secondaryAbilityActive = false;
             }
         }
@@ -1271,7 +1275,7 @@ public class PlayerShoot : MonoBehaviour
         OnPlayerResetLMGBipod?.Invoke(this, new OnPlayerResetLMGBipodEventArgs {
             removeBecauseDied = removeBecauseDied
         });
-        OnWeaponSecondaryAbilityEnded?.Invoke(this, EventArgs.Empty);
+        OnWeaponSecondaryAbilityEnded?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
     }
 
     private IEnumerator EmptyRevolverMag() {
@@ -1286,7 +1290,7 @@ public class PlayerShoot : MonoBehaviour
         }
 
         OnPlayerEmptyRevolverMagEnd?.Invoke(this, EventArgs.Empty);
-        OnWeaponSecondaryAbilityEnded?.Invoke(this, EventArgs.Empty);
+        OnWeaponSecondaryAbilityEnded?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
         secondaryAbilityActive = false;
 
         gunRecoil = heldGunSO.gunRecoil;
@@ -1361,14 +1365,15 @@ public class PlayerShoot : MonoBehaviour
         if (!Player.Instance.GetPlayerControlInputsEnabled()) return;
         if (!CanSwapGun()) return;
 
-        if(useDebugGun) {
+        if (useDebugGun) {
             secondayGunSO = debugSecondaryGun;
         }
 
-        CancelSecondaryFireMode();
-
         if (secondayGunSO != null) {
             if (heldGunSO == secondayGunSO) return;
+
+            SaveHeldGunSecondaryFireMode();
+            CancelSecondaryFireMode();
             swappingGunCoroutine = StartCoroutine(SetActiveGunAfterDelay(secondayGunSO, false));
         }
     }
@@ -1377,17 +1382,19 @@ public class PlayerShoot : MonoBehaviour
         if (!Player.Instance.GetPlayerControlInputsEnabled()) return;
         if (!CanSwapGun()) return;
 
-        CancelSecondaryFireMode();
-
         if (useDebugGun) {
             primaryGunSO = debugGun;
         }
 
         if (secondayGunSO != null) {
             if (heldGunSO == primaryGunSO) return;
+
+            SaveHeldGunSecondaryFireMode();
+            CancelSecondaryFireMode();
             swappingGunCoroutine = StartCoroutine(SetActiveGunAfterDelay(primaryGunSO));
         }
     }
+
 
     public void SetPrimaryWeaponSO(GunSO gunSO, bool setGunActive = true) {
         CancelSecondaryFireMode();
@@ -1461,9 +1468,11 @@ public class PlayerShoot : MonoBehaviour
         OnPlayerWeaponReplaced?.Invoke(this, EventArgs.Empty);
     }
 
+
     private void SwapGun() {
         if (!CanSwapGun()) return;
 
+        SaveHeldGunSecondaryFireMode();
         CancelSecondaryFireMode();
 
         if (heldGunSO == secondayGunSO) {
@@ -1475,31 +1484,36 @@ public class PlayerShoot : MonoBehaviour
     }
 
     public void CancelSecondaryFireMode() {
+        // Cancelled on gun change: no deactivation SFX
+        OnGunSecondaryFireModeActivatedEventArgs cancelEventArgs = new OnGunSecondaryFireModeActivatedEventArgs {
+            triggerSFX = false
+        };
+
         if (rifleSemiAutoModeActive) {
             automaticWeapon = false;
             rifleSemiAutoModeActive = false;
-            OnWeaponSecondaryAbilityEnded?.Invoke(this, EventArgs.Empty);
-            OnPlayerSwitchedFireMode?.Invoke(this, EventArgs.Empty);
+            OnWeaponSecondaryAbilityEnded?.Invoke(this, cancelEventArgs);
+            OnPlayerSwitchedFireMode?.Invoke(this, cancelEventArgs);
         }
 
         if (rifleLoadShotModeActive) {
             shotNeedsLoading = false;
             rifleLoadShotModeActive = false;
-            OnWeaponSecondaryAbilityEnded?.Invoke(this, EventArgs.Empty);
-            OnPlayerSwitchedFireMode?.Invoke(this, EventArgs.Empty);
+            OnWeaponSecondaryAbilityEnded?.Invoke(this, cancelEventArgs);
+            OnPlayerSwitchedFireMode?.Invoke(this, cancelEventArgs);
         }
 
         if (shotgunSemiAutoModeActive) {
             automaticWeapon = false;
             shotgunSemiAutoModeActive = false;
-            OnWeaponSecondaryAbilityEnded?.Invoke(this, EventArgs.Empty);
-            OnPlayerSwitchedFireMode?.Invoke(this, EventArgs.Empty);
+            OnWeaponSecondaryAbilityEnded?.Invoke(this, cancelEventArgs);
+            OnPlayerSwitchedFireMode?.Invoke(this, cancelEventArgs);
         }
 
         if (smgPoisonRoundsActive) {
             smgPoisonRoundsActive = false;
-            OnWeaponSecondaryAbilityEnded?.Invoke(this, EventArgs.Empty);
-            OnPlayerSwitchedFireMode?.Invoke(this, EventArgs.Empty);
+            OnWeaponSecondaryAbilityEnded?.Invoke(this, cancelEventArgs);
+            OnPlayerSwitchedFireMode?.Invoke(this, cancelEventArgs);
         }
 
         if (sniperPiercingRoundsActive) {
@@ -1507,79 +1521,79 @@ public class PlayerShoot : MonoBehaviour
 
             shotNeedsLoading = false;
 
-            OnWeaponSecondaryAbilityEnded?.Invoke(this, EventArgs.Empty);
-            OnPlayerSwitchedFireMode?.Invoke(this, EventArgs.Empty);
+            OnWeaponSecondaryAbilityEnded?.Invoke(this, cancelEventArgs);
+            OnPlayerSwitchedFireMode?.Invoke(this, cancelEventArgs);
         }
 
         if (revolverBouncingBulletsActive) {
             revolverBouncingBulletsActive = false;
 
-            OnWeaponSecondaryAbilityEnded?.Invoke(this, EventArgs.Empty);
-            OnPlayerSwitchedFireMode?.Invoke(this, EventArgs.Empty);
+            OnWeaponSecondaryAbilityEnded?.Invoke(this, cancelEventArgs);
+            OnPlayerSwitchedFireMode?.Invoke(this, cancelEventArgs);
         }
 
         if (pistolExplosiveBulletsActive) {
             pistolExplosiveBulletsActive = false;
 
-            OnWeaponSecondaryAbilityEnded?.Invoke(this, EventArgs.Empty);
-            OnPlayerSwitchedFireMode?.Invoke(this, EventArgs.Empty);
+            OnWeaponSecondaryAbilityEnded?.Invoke(this, cancelEventArgs);
+            OnPlayerSwitchedFireMode?.Invoke(this, cancelEventArgs);
         }
 
         if (minigunExplosiveBulletsActive) {
             minigunExplosiveBulletsActive = false;
 
-            OnWeaponSecondaryAbilityEnded?.Invoke(this, EventArgs.Empty);
-            OnPlayerSwitchedFireMode?.Invoke(this, EventArgs.Empty);
+            OnWeaponSecondaryAbilityEnded?.Invoke(this, cancelEventArgs);
+            OnPlayerSwitchedFireMode?.Invoke(this, cancelEventArgs);
         }
 
         if (grenadeLauncherMultipleGrenadesActive) {
             grenadeLauncherMultipleGrenadesActive = false;
 
-            OnWeaponSecondaryAbilityEnded?.Invoke(this, EventArgs.Empty);
-            OnPlayerSwitchedFireMode?.Invoke(this, EventArgs.Empty);
+            OnWeaponSecondaryAbilityEnded?.Invoke(this, cancelEventArgs);
+            OnPlayerSwitchedFireMode?.Invoke(this, cancelEventArgs);
         }
 
         if (blastingLMGModeActive) {
             blastingLMGModeActive = false;
 
-            OnWeaponSecondaryAbilityEnded?.Invoke(this, EventArgs.Empty);
-            OnPlayerSwitchedFireMode?.Invoke(this, EventArgs.Empty);
+            OnWeaponSecondaryAbilityEnded?.Invoke(this, cancelEventArgs);
+            OnPlayerSwitchedFireMode?.Invoke(this, cancelEventArgs);
         }
 
         if (aaGunSpawnsChildProjectiles) {
             aaGunSpawnsChildProjectiles = false;
-            OnWeaponSecondaryAbilityEnded?.Invoke(this, EventArgs.Empty);
-            OnPlayerSwitchedFireMode?.Invoke(this, EventArgs.Empty);
+            OnWeaponSecondaryAbilityEnded?.Invoke(this, cancelEventArgs);
+            OnPlayerSwitchedFireMode?.Invoke(this, cancelEventArgs);
         }
 
         if (aaGunSpawnsMines) {
             aaGunSpawnsMines = false;
-            OnWeaponSecondaryAbilityEnded?.Invoke(this, EventArgs.Empty);
-            OnPlayerSwitchedFireMode?.Invoke(this, EventArgs.Empty);
+            OnWeaponSecondaryAbilityEnded?.Invoke(this, cancelEventArgs);
+            OnPlayerSwitchedFireMode?.Invoke(this, cancelEventArgs);
         }
 
         if (rocketLauncherSpawnsMiniRockets) {
             rocketLauncherSpawnsMiniRockets = false;
-            OnWeaponSecondaryAbilityEnded?.Invoke(this, EventArgs.Empty);
-            OnPlayerSwitchedFireMode?.Invoke(this, EventArgs.Empty);
+            OnWeaponSecondaryAbilityEnded?.Invoke(this, cancelEventArgs);
+            OnPlayerSwitchedFireMode?.Invoke(this, cancelEventArgs);
         }
 
         if (rocketLauncherNukeModeActive) {
             rocketLauncherNukeModeActive = false;
-            OnWeaponSecondaryAbilityEnded?.Invoke(this, EventArgs.Empty);
-            OnPlayerSwitchedFireMode?.Invoke(this, EventArgs.Empty);
+            OnWeaponSecondaryAbilityEnded?.Invoke(this, cancelEventArgs);
+            OnPlayerSwitchedFireMode?.Invoke(this, cancelEventArgs);
         }
 
         if (projectileExplodesOnPlayerClickModeActive) {
             projectileExplodesOnPlayerClickModeActive = false;
-            OnWeaponSecondaryAbilityEnded?.Invoke(this, EventArgs.Empty);
-            OnPlayerSwitchedFireMode?.Invoke(this, EventArgs.Empty);
+            OnWeaponSecondaryAbilityEnded?.Invoke(this, cancelEventArgs);
+            OnPlayerSwitchedFireMode?.Invoke(this, cancelEventArgs);
         }
 
         if (silencerActive) {
             silencerActive = false;
-            OnWeaponSecondaryAbilityEnded?.Invoke(this, EventArgs.Empty);
-            OnPlayerSwitchedFireMode?.Invoke(this, EventArgs.Empty);
+            OnWeaponSecondaryAbilityEnded?.Invoke(this, cancelEventArgs);
+            OnPlayerSwitchedFireMode?.Invoke(this, cancelEventArgs);
         }
     }
 
@@ -1596,6 +1610,7 @@ public class PlayerShoot : MonoBehaviour
 
         yield return new WaitForSeconds(swapGunStartAnimationTime);
         SetActiveGun(gunSO.gunType, primaryGunSO);
+        RestoreHeldGunSecondaryFireMode();
         float swapGunEndAnimationTime = .35f * heldGun.GetSwapToWeaponTimeMultiplier();
 
         yield return new WaitForSeconds(swapGunEndAnimationTime);
@@ -1610,7 +1625,158 @@ public class PlayerShoot : MonoBehaviour
             OnPlayerSwappedGunEnded?.Invoke(this, EventArgs.Empty);
         }
     }
+    private void SaveHeldGunSecondaryFireMode() {
+        // Only the held gun can have a fire mode bool active at this point
+        bool fireModeActive = rifleSemiAutoModeActive || rifleLoadShotModeActive || shotgunSemiAutoModeActive
+            || smgPoisonRoundsActive || sniperPiercingRoundsActive || revolverBouncingBulletsActive
+            || pistolExplosiveBulletsActive || minigunExplosiveBulletsActive || grenadeLauncherMultipleGrenadesActive
+            || blastingLMGModeActive || aaGunSpawnsChildProjectiles || aaGunSpawnsMines
+            || rocketLauncherSpawnsMiniRockets || rocketLauncherNukeModeActive
+            || projectileExplodesOnPlayerClickModeActive || silencerActive;
 
+        savedSecondaryFireModeDictionary[heldGunSO.gunType] = fireModeActive;
+    }
+
+    private void RestoreHeldGunSecondaryFireMode() {
+        GunSO.GunType gunType = heldGunSO.gunType;
+
+        if (!savedSecondaryFireModeDictionary.ContainsKey(gunType)) return;
+        if (!savedSecondaryFireModeDictionary[gunType]) return;
+
+        bool secondSecondaryAbilityEquipped = heldGun.GetSecondSecondaryAbilityEquipped();
+
+        // Restored on gun swap: no activation SFX
+        OnGunSecondaryFireModeActivatedEventArgs restoreEventArgs = new OnGunSecondaryFireModeActivatedEventArgs {
+            triggerSFX = false
+        };
+
+        if (gunType == GunSO.GunType.Rifle) {
+            if (!secondSecondaryAbilityEquipped) {
+                rifleSemiAutoModeActive = true;
+                automaticWeapon = true;
+                OnWeaponSecondaryAbilityStarted?.Invoke(this, restoreEventArgs);
+                OnPlayerSwitchedFireMode?.Invoke(this, restoreEventArgs);
+            }
+            else {
+                rifleLoadShotModeActive = true;
+                shotNeedsLoading = true;
+                loadingShotHeldGunTime = .5f;
+                loadingShotTime = loadingShotHeldGunTime;
+                loadingShotTimer = 0;
+                OnWeaponSecondaryAbilityStarted?.Invoke(this, restoreEventArgs);
+                OnPlayerSwitchedFireMode?.Invoke(this, restoreEventArgs);
+            }
+        }
+
+        if (gunType == GunSO.GunType.Shotgun) {
+            if (secondSecondaryAbilityEquipped) {
+                shotgunSemiAutoModeActive = true;
+                automaticWeapon = true;
+                OnWeaponSecondaryAbilityStarted?.Invoke(this, restoreEventArgs);
+                OnPlayerSwitchedFireMode?.Invoke(this, restoreEventArgs);
+            }
+        }
+
+        if (gunType == GunSO.GunType.SMG) {
+            if (secondSecondaryAbilityEquipped) {
+                smgPoisonRoundsActive = true;
+                OnWeaponSecondaryAbilityStarted?.Invoke(this, restoreEventArgs);
+                OnPlayerSwitchedFireMode?.Invoke(this, restoreEventArgs);
+            }
+        }
+
+        if (gunType == GunSO.GunType.Sniper) {
+            if (secondSecondaryAbilityEquipped) {
+                sniperPiercingRoundsActive = true;
+                shotNeedsLoading = true;
+                loadingShotHeldGunTime = 1.025f;
+                loadingShotTime = 1.025f;
+                OnWeaponSecondaryAbilityStarted?.Invoke(this, restoreEventArgs);
+                OnPlayerSwitchedFireMode?.Invoke(this, restoreEventArgs);
+            }
+        }
+
+        if (gunType == GunSO.GunType.Revolver) {
+            if (secondSecondaryAbilityEquipped) {
+                revolverBouncingBulletsActive = true;
+                OnWeaponSecondaryAbilityStarted?.Invoke(this, restoreEventArgs);
+                OnPlayerSwitchedFireMode?.Invoke(this, restoreEventArgs);
+            }
+        }
+
+        if (gunType == GunSO.GunType.GrenadeLauncher) {
+            if (!secondSecondaryAbilityEquipped) {
+                projectileExplodesOnPlayerClickModeActive = true;
+                projectileExplodesOnPlayerClick = true;
+                OnWeaponSecondaryAbilityStarted?.Invoke(this, restoreEventArgs);
+                OnPlayerSwitchedFireMode?.Invoke(this, restoreEventArgs);
+            }
+            else {
+                grenadeLauncherMultipleGrenadesActive = true;
+                OnWeaponSecondaryAbilityStarted?.Invoke(this, restoreEventArgs);
+                OnPlayerSwitchedFireMode?.Invoke(this, restoreEventArgs);
+            }
+        }
+
+        if (gunType == GunSO.GunType.LMG) {
+            if (secondSecondaryAbilityEquipped) {
+                blastingLMGModeActive = true;
+                OnWeaponSecondaryAbilityStarted?.Invoke(this, restoreEventArgs);
+                OnPlayerSwitchedFireMode?.Invoke(this, restoreEventArgs);
+            }
+        }
+
+        if (gunType == GunSO.GunType.AAGun) {
+            if (!secondSecondaryAbilityEquipped) {
+                aaGunSpawnsChildProjectiles = true;
+                OnPlayerSwitchedFireMode?.Invoke(this, restoreEventArgs);
+                OnWeaponSecondaryAbilityStarted?.Invoke(this, restoreEventArgs);
+            }
+            else {
+                aaGunSpawnsMines = true;
+                OnPlayerSwitchedFireMode?.Invoke(this, restoreEventArgs);
+                OnWeaponSecondaryAbilityStarted?.Invoke(this, restoreEventArgs);
+            }
+        }
+
+        if (gunType == GunSO.GunType.RocketLauncher) {
+            if (!secondSecondaryAbilityEquipped) {
+                rocketLauncherSpawnsMiniRockets = true;
+                OnPlayerSwitchedFireMode?.Invoke(this, restoreEventArgs);
+                OnWeaponSecondaryAbilityStarted?.Invoke(this, restoreEventArgs);
+            }
+            else {
+                rocketLauncherNukeModeActive = true;
+                OnPlayerSwitchedFireMode?.Invoke(this, restoreEventArgs);
+                shotNeedsLoading = true;
+                loadingShotHeldGunTime = 1.5f;
+                loadingShotTime = 1.5f;
+                loadedShotFiredIfNotFullyLoaded = true;
+                OnWeaponSecondaryAbilityStarted?.Invoke(this, restoreEventArgs);
+            }
+        }
+
+        if (gunType == GunSO.GunType.Pistol) {
+            if (!secondSecondaryAbilityEquipped) {
+                silencerActive = true;
+                OnWeaponSecondaryAbilityStarted?.Invoke(this, restoreEventArgs);
+                OnPlayerSwitchedFireMode?.Invoke(this, restoreEventArgs);
+            }
+            else {
+                pistolExplosiveBulletsActive = true;
+                OnWeaponSecondaryAbilityStarted?.Invoke(this, restoreEventArgs);
+                OnPlayerSwitchedFireMode?.Invoke(this, restoreEventArgs);
+            }
+        }
+
+        if (gunType == GunSO.GunType.MiniGun) {
+            if (secondSecondaryAbilityEquipped) {
+                minigunExplosiveBulletsActive = true;
+                OnWeaponSecondaryAbilityStarted?.Invoke(this, restoreEventArgs);
+                OnPlayerSwitchedFireMode?.Invoke(this, restoreEventArgs);
+            }
+        }
+    }
     #endregion
 
     private void PlayerStats_OnPlayerAmmoRegenTimeChanged(object sender, EventArgs e) {
@@ -1638,7 +1804,7 @@ public class PlayerShoot : MonoBehaviour
 
             if (heldGun.GetGunSO().gunType == GunSO.GunType.Sniper && primarySecondaryAbilityEquipped) {
                 OnPlayerAimedSightEnded?.Invoke(this, EventArgs.Empty);
-                OnWeaponSecondaryAbilityEnded?.Invoke(this, EventArgs.Empty);
+                OnWeaponSecondaryAbilityEnded?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
                 secondaryAbilityActive = false;
             }
         }

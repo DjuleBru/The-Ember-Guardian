@@ -135,6 +135,10 @@ public class SoundManager : MonoBehaviour
             CampEditManager.Instance.OnStructurePickedUp += CampEditManager_OnStructurePickedUp;
             CampEditManager.Instance.OnStructureDroppedMoving += CampEditManager_OnStructureDropped;
             CampEditManager.Instance.OnAllStructuresRemoved += CampEditManager_OnAllStructuresRemoved;
+            CampEditManager.Instance.OnLayoutCopied += CampEditManager_OnLayoutCopied;
+            CampEditManager.Instance.OnLayoutPasted += CampEditManager_OnLayoutPasted;
+            CampEditManager.Instance.OnUndoPressed += CampEditManager_OnUndoPressed;
+            CampEditManager.Instance.OnActiveSlotChanged += CampEditManager_OnActiveSlotChanged;
             AddStructureBlueprint.OnAnyStructureBlueprintFailedAddedMaxAmount += AddStructureBlueprint_OnAnyStructureBlueprintFailedAddedMaxAmount;
         }
 
@@ -230,7 +234,6 @@ public class SoundManager : MonoBehaviour
 
         TradeGemsUI.OnAnyGemTypeChanged += TradeGemsUI_OnAnyGemTypeChanged;
     }
-
 
     private void Update() {
         if(criticalFireTickJustRemoved) {
@@ -389,6 +392,26 @@ public class SoundManager : MonoBehaviour
     private void CampEditManager_OnAllStructuresRemoved(object sender, System.EventArgs e) {
         PlaySound2D(soundRefsSO.campEdit_AllStructuresRemoved, .15f);
     }
+
+    private void CampEditManager_OnActiveSlotChanged(object sender, System.EventArgs e) {
+        PlaySound2D(soundRefsSO.campEdit_SlotLoaded, .3f);
+    }
+
+    private void CampEditManager_OnUndoPressed(object sender, System.EventArgs e) {
+        PlaySound2D(soundRefsSO.campEdit_Undo, .3f);
+
+    }
+
+    private void CampEditManager_OnLayoutPasted(object sender, System.EventArgs e) {
+        PlaySound2D(soundRefsSO.campEdit_LayoutPasted, 1f);
+
+    }
+
+    private void CampEditManager_OnLayoutCopied(object sender, System.EventArgs e) {
+        PlaySound2D(soundRefsSO.campEdit_LayoutCopied, 1f);
+
+    }
+
 
     private void AddStructureBlueprint_OnAnyStructureBlueprintFailedAddedMaxAmount(object sender, System.EventArgs e) {
         PlaySound2D(soundRefsSO.campEdit_BlueprintFailedAddedMaxAmount, .7f);
@@ -841,8 +864,8 @@ public class SoundManager : MonoBehaviour
         PlaySound2D(soundRefsSO.aimSightStart);
     }
 
-    private void PlayerShoot_OnPlayerSwitchedFireMode(object sender, System.EventArgs e) {
-
+    private void PlayerShoot_OnPlayerSwitchedFireMode(object sender, PlayerShoot.OnGunSecondaryFireModeActivatedEventArgs e) {
+        if (!e.triggerSFX) return;
         if(PlayerShoot.Instance.GetHeldGunSO().gunType == GunSO.GunType.Rifle || PlayerShoot.Instance.GetHeldGunSO().gunType == GunSO.GunType.GrenadeLauncher || PlayerShoot.Instance.GetHeldGunSO().gunType == GunSO.GunType.AAGun || PlayerShoot.Instance.GetHeldGunSO().gunType == GunSO.GunType.RocketLauncher || PlayerShoot.Instance.GetHeldGunSO().gunType == GunSO.GunType.MiniGun) {
             PlaySound2D(soundRefsSO.switchGunFireMode);
         }

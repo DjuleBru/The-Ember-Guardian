@@ -94,8 +94,8 @@ public class MouseCursorManager : MonoBehaviour
         FastTravelTP.OnAnyPlayerCanceledTP += FastTravelTP_OnAnyPlayerCanceledTP;
         FastTravelTP.OnAnyPlayerPositionedOnTP += FastTravelTP_OnAnyPlayerPositionedOnTP;
 
-        PlayerAim.Instance.OnAutoAimEnded += PlayerAim_OnAutoAimEnded;
-        PlayerAim.Instance.OnAutoAimStarted += PlayerAim_OnAutoAimStarted;
+        //PlayerAim.Instance.OnAutoAimEnded += PlayerAim_OnAutoAimEnded;
+        //PlayerAim.Instance.OnAutoAimStarted += PlayerAim_OnAutoAimStarted;
 
         HubMerchant.OnPlayerOpenedAnyHubMerchantShop += HubMerchant_OnPlayerOpenedAnyHubMerchantShop;
         HubMerchant.OnPlayerStoppedInteractingWithAnyHubMerchant += HubMerchant_OnPlayerStoppedInteractingWithAnyHubMerchant;

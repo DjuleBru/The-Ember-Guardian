@@ -133209,10 +133209,8 @@ MonoBehaviour:
   barricadesLayer:
     serializedVersion: 2
     m_Bits: 131072
-  autoAimSnapSmoothSpeed: 10
-  minAutoAimSnapSpeed: 5
-  maxAutoAimSnapSpeed: 15
-  maxTargetVelocityForSnap: 10
+  aimAssistStrength: 0.8
+  aimAssistTargetStickiness: 0.9
   autoAimConeAngle: 12.5
   maxAutoAimConeAngle: 30
   distanceToHaveMinAutoAimConeAngle: 10

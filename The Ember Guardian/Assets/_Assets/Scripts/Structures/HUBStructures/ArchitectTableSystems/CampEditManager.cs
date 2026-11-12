@@ -53,6 +53,18 @@ public class CampEditManager : MonoBehaviour {
     private float draggingTimer;
     private float draggingStartTime = .15f;
 
+    // Save keys / slots / undo / copy-paste
+    // layoutSaveKey ("campLayout" or "campLayout_HordeMode") always mirrors the active slot,
+    // because other scripts read it directly.
+    private string layoutSaveKey;
+    private int activeSlotIndex;
+    private List<List<StructurePlacementData>> undoStack = new List<List<StructurePlacementData>>();
+    private List<StructurePlacementData> copiedLayout;
+
+    // Scene positions of the initial blueprints, cached before any move.
+    // Needed by ResetToDefaultCoroutine: a moved initial blueprint keeps its moved position otherwise.
+    private Dictionary<StructureBlueprint, Vector2> initialBlueprintsDefaultPositions = new Dictionary<StructureBlueprint, Vector2>();
+
     public event EventHandler OnAnyChangeMade;
     public event EventHandler OnLayoutSaved;
     public event EventHandler OnLayoutResetToDefault;
@@ -64,10 +76,28 @@ public class CampEditManager : MonoBehaviour {
     public event EventHandler OnStructurePickedUp;
     public event EventHandler OnStructureDroppedMoving;
 
+    public event EventHandler OnUndoAvailabilityChanged;
+
+    public event EventHandler OnActiveSlotChanged;
+    public event EventHandler OnLayoutCopied;
+    public event EventHandler OnLayoutPasted;
+    public event EventHandler OnUndoPressed;
+
     void Awake() {
         Instance = this;
         campGrid = GetComponent<CampGrid>();
         hordeMode = SceneLoader.Instance.GetSceneType() == SceneLoader.SceneType.MainMenu;
+
+        if (hordeMode) {
+            layoutSaveKey = "campLayout_HordeMode";
+        }
+        else {
+            layoutSaveKey = "campLayout";
+        }
+
+        foreach (StructureBlueprint blueprint in initialStructureBlueprintsParentGO.GetComponentsInChildren<StructureBlueprint>(true)) {
+            initialBlueprintsDefaultPositions[blueprint] = blueprint.GetComponent<RectTransform>().anchoredPosition;
+        }
 
         HubMerchantItem.OnAnyHubMerchantItemBought += HubMerchantItem_OnAnyHubMerchantItemBought;
         HubMerchantItem.OnAnyHubMerchantItemArchitectTableUnlocks += HubMerchantItem_OnAnyHubMerchantItemArchitectTableUnlocks;
@@ -91,9 +121,9 @@ public class CampEditManager : MonoBehaviour {
     }
 
     void Update() {
-        if(playerJustPressedSelect) {
+        if (playerJustPressedSelect) {
             draggingTimer += Time.deltaTime;
-            if(draggingTimer >= draggingStartTime) {
+            if (draggingTimer >= draggingStartTime) {
                 playerJustPressedSelect = false;
             }
         }
@@ -137,7 +167,7 @@ public class CampEditManager : MonoBehaviour {
         // Réoccupe la nouvelle position
         campGrid.SetOccupiedCells(hoveredCell.x, blueprintBeingMoved.widthInCells, true, blueprintBeingMoved);
         campGrid.SetSelectedCells(hoveredCell.x, blueprintBeingMoved.widthInCells, true);
-        
+
     }
 
     public void StartMoving(StructureBlueprint structure, bool useMouseOffset = true) {
@@ -160,7 +190,7 @@ public class CampEditManager : MonoBehaviour {
         Vector2 localPosition = rt.anchoredPosition + new Vector2Int((int)CampGrid.Instance.GetCellSize() / 2, 0);
         mouseOffsetLocal = localMouse - (localPosition);
 
-        if(!useMouseOffset) {
+        if (!useMouseOffset) {
             mouseOffsetLocal = Vector2.zero;
         }
 
@@ -204,6 +234,11 @@ public class CampEditManager : MonoBehaviour {
 
         OnAnyChangeMade?.Invoke(this, EventArgs.Empty);
         OnStructureDroppedMoving?.Invoke(this, EventArgs.Empty);
+
+        // Dropped on its original cell = no real change, nothing to save / undo
+        if (newCell != previousOccupiedCell.x) {
+            CommitLayoutChange();
+        }
     }
 
     private IEnumerator SetHoveredCellsAfterFrame(int startCell, int widthInCells, bool hovered) {
@@ -258,7 +293,7 @@ public class CampEditManager : MonoBehaviour {
         campGrid.SetOccupiedCells(structureBlueprint.currentCell.x, structureBlueprint.widthInCells, false);
         campGrid.SetSelectedCells(structureBlueprint.currentCell.x, structureBlueprint.widthInCells, false);
 
-        if(!removeAllStructures) {
+        if (!removeAllStructures) {
             // Dont call when all structures are removed simultaneously
             OnStructureRemovedIndividually?.Invoke(this, EventArgs.Empty);
         }
@@ -266,9 +301,10 @@ public class CampEditManager : MonoBehaviour {
         OnStructureRemovedAnySituation?.Invoke(this, EventArgs.Empty);
         OnAnyChangeMade?.Invoke(this, EventArgs.Empty);
 
-        if(structureBlueprint.GetIsInitialBlueprint()) {
+        if (structureBlueprint.GetIsInitialBlueprint()) {
             structureBlueprint.gameObject.SetActive(false);
-        } else {
+        }
+        else {
             Destroy(structureBlueprint.gameObject);
         }
 
@@ -277,6 +313,10 @@ public class CampEditManager : MonoBehaviour {
             ArchitectTable.Instance.AddToBudget(structureBlueprint.GetLinkedStructureSO().hordeModeGemBudget);
         }
 
+        // Remove-all commits once at the end (if requested), not per structure
+        if (!removeAllStructures) {
+            CommitLayoutChange();
+        }
     }
 
     public void AddStructure(StructureSO structureSO) {
@@ -306,6 +346,8 @@ public class CampEditManager : MonoBehaviour {
 
         OnStructureAdded?.Invoke(this, EventArgs.Empty);
         OnAnyChangeMade?.Invoke(this, EventArgs.Empty);
+
+        CommitLayoutChange();
     }
 
     public void UnhoverAll() {
@@ -338,7 +380,7 @@ public class CampEditManager : MonoBehaviour {
 
         HubMerchantItem_WatcherMerchantItem watcherMerchantItem = merchantItem as HubMerchantItem_WatcherMerchantItem;
         if (watcherMerchantItem != null) {
-            if(!structureTypesUnlockedThisSession.Contains(watcherMerchantItem.GetStructureType())) {
+            if (!structureTypesUnlockedThisSession.Contains(watcherMerchantItem.GetStructureType())) {
                 structureTypesUnlockedThisSession.Add(watcherMerchantItem.GetStructureType());
             }
 
@@ -429,13 +471,15 @@ public class CampEditManager : MonoBehaviour {
             }
         }
 
-        if(structureBlueprintToRemove != null) {
+        if (structureBlueprintToRemove != null) {
             RemoveStructure(structureBlueprintToRemove);
             OnAnyChangeMade?.Invoke(this, EventArgs.Empty);
         }
     }
 
-    public void RemoveAllStructure(bool triggerSFX = true) {
+    // commitChange = true only for the player action (button). Internal rebuilds (InitializeCampLayout,
+    // ResetToDefaultCoroutine) must not commit.
+    public void RemoveAllStructure(bool triggerSFX = true, bool commitChange = false) {
         List<StructureBlueprint> structureBlueprintsToRemove = new List<StructureBlueprint>();
 
         foreach (var kvp in placedStructureBlueprints) {
@@ -454,22 +498,37 @@ public class CampEditManager : MonoBehaviour {
 
         OnAnyChangeMade?.Invoke(this, EventArgs.Empty);
 
-        if(triggerSFX) {
+        if (triggerSFX) {
             OnAllStructuresRemoved?.Invoke(this, EventArgs.Empty);
+        }
+
+        if (commitChange) {
+            CommitLayoutChange();
         }
 
     }
 
     public void ResetToDefault() {
-        StartCoroutine(ResetToDefaultCoroutine());
+        StartCoroutine(ResetToDefaultCoroutine(true));
     }
 
-    public IEnumerator ResetToDefaultCoroutine() {
-        RemoveAllStructure();
+    // fromPlayerAction = false when used to display a "default" layout (empty saved layout)
+    // after an undo / slot change / paste: no SFX, no commit.
+    public IEnumerator ResetToDefaultCoroutine(bool fromPlayerAction = true) {
+        if (fromPlayerAction) {
+            RemoveAllStructure();
+        }
+        else {
+            RemoveAllStructure(false);
+        }
 
         yield return new WaitForEndOfFrame();
 
         StructureBlueprint[] structureBlueprints = initialStructureBlueprintsParentGO.GetComponentsInChildren<StructureBlueprint>(true);
+
+        if (fromPlayerAction) {
+            undoStack.Add(savedLayout);
+        }
         savedLayout = new List<StructurePlacementData>();
 
         PlaceBlueprintOnGrid(tentBlueprint, tentBlueprintInitialCell);
@@ -477,8 +536,19 @@ public class CampEditManager : MonoBehaviour {
         foreach (StructureBlueprint blueprint in structureBlueprints) {
             if (blueprint.GetBlueprintLocked()) continue;
             blueprint.gameObject.SetActive(true);
+
+            // Restore the scene position before recomputing the cells
+            RectTransform blueprintRectTransform = blueprint.GetComponent<RectTransform>();
+            blueprintRectTransform.anchoredPosition = initialBlueprintsDefaultPositions[blueprint];
+
             blueprint.SetOccupiedCells();
             PlaceBlueprintOnGrid(blueprint, blueprint.currentCell.x);
+        }
+
+        if (fromPlayerAction) {
+            // Empty saved layout = default layout
+            WriteSavedLayout();
+            OnUndoAvailabilityChanged?.Invoke(this, EventArgs.Empty);
         }
 
         OnAnyChangeMade?.Invoke(this, EventArgs.Empty);
@@ -499,25 +569,112 @@ public class CampEditManager : MonoBehaviour {
             layoutToSave.Add(new StructurePlacementData(pair.Key, type));
         }
 
-        if(hordeMode) {
-            ES3.Save("campLayout_HordeMode", layoutToSave);
-        } else {
-            ES3.Save("campLayout", layoutToSave);
-        }
-
+        savedLayout = layoutToSave;
+        WriteSavedLayout();
 
         OnLayoutSaved?.Invoke(this, EventArgs.Empty);
     }
 
+    // Writes savedLayout to the legacy key (read by other scripts) and to the active slot key
+    private void WriteSavedLayout() {
+        ES3.Save(layoutSaveKey, savedLayout);
+        ES3.Save(layoutSaveKey + "_Slot" + activeSlotIndex, savedLayout);
+    }
+
+    // Called after every player change: pushes the previous state on the undo stack, then autosaves
+    private void CommitLayoutChange() {
+        undoStack.Add(savedLayout);
+        SaveCampLayout();
+        OnUndoAvailabilityChanged?.Invoke(this, EventArgs.Empty);
+    }
+
     public void LoadCampLayout() {
         //Debug.Log("LoadCampLayout " + hordeMode);
-        if(hordeMode) {
-            savedLayout = ES3.Load("campLayout_HordeMode", new List<StructurePlacementData>());
-        } else {
-            savedLayout = ES3.Load("campLayout", new List<StructurePlacementData>());
-        }
+        // The legacy key always mirrors the active slot
+        savedLayout = ES3.Load(layoutSaveKey, new List<StructurePlacementData>());
+        activeSlotIndex = ES3.Load(layoutSaveKey + "_ActiveSlot", 0);
 
         //Debug.Log("LoadCampLayout " + savedLayout.Count);
+    }
+
+    // Rebuilds the camp from savedLayout. Empty layout = default layout.
+    private void ApplySavedLayout() {
+        if (savedLayout.Count == 0) {
+            StartCoroutine(ResetToDefaultCoroutine(false));
+        }
+        else {
+            InitializeCampLayout(false);
+        }
+    }
+
+    public void Undo() {
+        // Ignore while a blueprint is carried (it would be destroyed by the rebuild)
+        if (GetMovingBlueprint()) return;
+
+        if (undoStack.Count == 0) {
+            Debug.LogError("CampEditManager.Undo called with an empty undo stack");
+            return;
+        }
+
+        int lastIndex = undoStack.Count - 1;
+        savedLayout = undoStack[lastIndex];
+        undoStack.RemoveAt(lastIndex);
+
+        WriteSavedLayout();
+        ApplySavedLayout();
+
+        OnUndoPressed?.Invoke(this, EventArgs.Empty);
+        OnUndoAvailabilityChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    // slotIndex is 0-based (Slot1 = 0)
+    public void ActivateSlot(int slotIndex) {
+        // Ignore while a blueprint is carried (it would be destroyed by the rebuild)
+        if (GetMovingBlueprint()) return;
+        if (slotIndex == activeSlotIndex) return;
+
+        // Persist the slot we leave under its own key.
+        // Also migrates saves made before slots existed into slot 0.
+        ES3.Save(layoutSaveKey + "_Slot" + activeSlotIndex, savedLayout);
+
+        activeSlotIndex = slotIndex;
+        ES3.Save(layoutSaveKey + "_ActiveSlot", activeSlotIndex);
+
+        // A slot never saved is empty = default layout
+        savedLayout = ES3.Load(layoutSaveKey + "_Slot" + activeSlotIndex, new List<StructurePlacementData>());
+        WriteSavedLayout();
+
+        // Undo history is per slot
+        undoStack.Clear();
+
+        ApplySavedLayout();
+
+        OnActiveSlotChanged?.Invoke(this, EventArgs.Empty);
+        OnUndoAvailabilityChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void CopyLayout() {
+        copiedLayout = new List<StructurePlacementData>(savedLayout);
+        OnLayoutCopied?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void PasteLayout() {
+        // Ignore while a blueprint is carried (it would be destroyed by the rebuild)
+        if (GetMovingBlueprint()) return;
+
+        if (copiedLayout == null) {
+            Debug.LogError("CampEditManager.PasteLayout called with no copied layout");
+            return;
+        }
+
+        undoStack.Add(savedLayout);
+        savedLayout = new List<StructurePlacementData>(copiedLayout);
+
+        WriteSavedLayout();
+        ApplySavedLayout();
+
+        OnLayoutPasted?.Invoke(this, EventArgs.Empty);
+        OnUndoAvailabilityChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public bool GetCampLayoutCustomized() {
@@ -533,7 +690,7 @@ public class CampEditManager : MonoBehaviour {
 
             if (!structureSO.structurePositionMovable || !structureSO.structurePositionRemovable) {
 
-                if(structureSO.structureType == StructureSO.StructureType.tent) {
+                if (structureSO.structureType == StructureSO.StructureType.tent) {
                     int tentStartCell = data.positionIndex;
                     tentBlueprint.gameObject.SetActive(true);
                     PlaceBlueprintOnGrid(tentBlueprint, tentStartCell);
@@ -564,7 +721,7 @@ public class CampEditManager : MonoBehaviour {
     public bool GetStructureTypeUnlockedThisSession(StructureSO.StructureType structureType) {
         return structureTypesUnlockedThisSession.Contains(structureType);
     }
-    
+
     public StructureBlueprint GetBlueprintBeingMoved() => blueprintBeingMoved;
     public bool GetMovingBlueprint() => currentMode == CampEditMode.MovingStructure && blueprintBeingMoved != null;
     public StructureBlueprint GetBlueprintHovered() {
@@ -585,6 +742,18 @@ public class CampEditManager : MonoBehaviour {
 
     public StructureBlueprint GetStructureBlueprintBeingAdded() {
         return blueprintBeingAdded;
+    }
+
+    public bool GetUndoAvailable() {
+        return undoStack.Count > 0;
+    }
+
+    public int GetActiveSlotIndex() {
+        return activeSlotIndex;
+    }
+
+    public bool GetHasCopiedLayout() {
+        return copiedLayout != null;
     }
 
     private void OnDestroy() {
