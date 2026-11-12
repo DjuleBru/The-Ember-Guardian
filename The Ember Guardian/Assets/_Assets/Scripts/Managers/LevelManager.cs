@@ -220,7 +220,7 @@ public class LevelManager : MonoBehaviour
     public void LevelSuccess(float delayToReturnToHub = 2f) {
         Debug.Log("LevelSuccess " + levelSucceeded);
         if (levelSucceeded) return;
-        Vector3 endLevelPortalPosition = endLevelPortal.transform.position; 
+        Vector3 endLevelPortalPosition = endLevelPortal.transform.position;
 
         if (setEndLevelPositionRelativeToPlayer) {
             endLevelPortalPosition = GetSafeLevelPortalPosition(Player.Instance.transform.position);
@@ -237,19 +237,30 @@ public class LevelManager : MonoBehaviour
 
             }
             else {
-                if(levelHubMerchant != null && !setEndLevelPositionRelativeToPlayer) {
+                if (levelHubMerchant != null && !setEndLevelPositionRelativeToPlayer) {
                     endLevelPortalPosition = new Vector3(levelHubMerchant.transform.position.x + 10f, 0, 0);
                 }
                 StartCoroutine(EnableEndLevelPortalCoroutine(12f));
             }
 
-        } else {
+        }
+        else {
             StartCoroutine(EnableEndLevelPortalCoroutine(delayToReturnToHub));
         }
 
         OnLevelSuccess?.Invoke(this, EventArgs.Empty);
         endLevelPortal.transform.position = endLevelPortalPosition;
         levelSucceeded = true;
+
+        if (!isHordeMode) {
+            SaveLevelCompletedFlag();
+        }
+    }
+
+    private void SaveLevelCompletedFlag() {
+        // Order matters : SaveMerchantsAndTalkLines returns early if the level is already completed
+        SaveMerchantsAndTalkLines();
+        MetaProgressionManager.Instance.SetLevelCompleted(GetLevelSO());
     }
 
     private Vector3 GetSafeLevelPortalPosition(Vector3 playerPosition) {

@@ -2,12 +2,14 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
-public class CampGridControllerNavigator : MonoBehaviour
-{
+public class CampGridControllerNavigator : MonoBehaviour {
 
     public static CampGridControllerNavigator Instance;
-    [SerializeField] private GameObject StopNavigationSelectedButton;
+    // Selected when leaving the grid upwards: Undo if available, otherwise Copy
+    [SerializeField] private GameObject undoButton;
+    [SerializeField] private GameObject copyButton;
     private HubMerchant architectTableHubMerchant;
     private bool navigatingCampGrid;
     private int currentIndex = 0;
@@ -34,11 +36,11 @@ public class CampGridControllerNavigator : MonoBehaviour
     }
 
     private void Update() {
-        if(SceneLoader.Instance.GetSceneType() == SceneLoader.SceneType.MainMenu) {
+        if (SceneLoader.Instance.GetSceneType() == SceneLoader.SceneType.MainMenu) {
             if (!HordeModeUI.Instance.GetCustomizeCampPanelOpen()) return;
         }
 
-        if(SceneLoader.Instance.GetSceneType() == SceneLoader.SceneType.HUB) {
+        if (SceneLoader.Instance.GetSceneType() == SceneLoader.SceneType.HUB) {
             if (!architectTableHubMerchant.GetPlayerInteractingWithMerchant()) return;
         }
 
@@ -78,7 +80,7 @@ public class CampGridControllerNavigator : MonoBehaviour
 
     public void StartNavigation() {
         isNavigating = true;
-        currentIndex = CampGrid.Instance.gridSize/2;
+        currentIndex = CampGrid.Instance.gridSize / 2;
         navigatingCampGrid = true;
         Vector2Int gridPos = new Vector2Int(currentIndex, 0);
 
@@ -94,7 +96,12 @@ public class CampGridControllerNavigator : MonoBehaviour
 
     private IEnumerator SetStopNavigationSelectedButtonAfterDelay() {
         yield return new WaitForEndOfFrame();
-        EventSystem.current.SetSelectedGameObject(StopNavigationSelectedButton);
+        if (CampEditManager.Instance.GetUndoAvailable()) {
+            EventSystem.current.SetSelectedGameObject(undoButton);
+        }
+        else {
+            EventSystem.current.SetSelectedGameObject(copyButton);
+        }
     }
 
     private void HighlightCurrent() {
@@ -106,7 +113,7 @@ public class CampGridControllerNavigator : MonoBehaviour
             EventSystem.current.SetSelectedGameObject(gridUnit.gameObject);
         }
 
-        if(CampEditManager.Instance.GetMovingBlueprint()) {
+        if (CampEditManager.Instance.GetMovingBlueprint()) {
 
             StructureBlueprint blueprintBeingMoved = CampEditManager.Instance.GetBlueprintBeingMoved();
             if (!CampGrid.Instance.CanPlaceAt(gridPos.x, blueprintBeingMoved.widthInCells, blueprintBeingMoved)) {
@@ -172,8 +179,13 @@ public class CampGridControllerNavigator : MonoBehaviour
                     StopNavigation();
                     return;
                 };
+                // Only the buttons with no explicit down target (last row) enter the grid.
+                // The other rows (top / bot) navigate down to another button.
                 if (selected.GetComponent<GeneralEditionButtons>() != null) {
-                    StartNavigation();
+                    Button selectedButton = selected.GetComponent<Button>();
+                    if (selectedButton.navigation.selectOnDown == null) {
+                        StartNavigation();
+                    }
                 }
             }
         }
@@ -185,7 +197,7 @@ public class CampGridControllerNavigator : MonoBehaviour
         bool justWarpedToCenter = false;
 
         while (true) {
-            if(!justWarpedToCenter) {
+            if (!justWarpedToCenter) {
                 if (increase) {
                     currentIndex++;
                     if (currentIndex > maxIndex) break;

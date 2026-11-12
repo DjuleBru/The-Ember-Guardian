@@ -163,13 +163,20 @@ public class Merchant : Structure {
 
     protected override void GameInput_OnPlayerInteractCanceled(object sender, EventArgs e) {
         if (!playerInTriggerArea) return;
-        if (playerJustTriggeredInteraction) return;
+
+        if (playerJustTriggeredInteraction) {
+            // Release after a completed purchase: stop holding state but don't toggle the shop
+            playerHoldingDownInteract = false;
+            return;
+        }
+
         if (!playerPayedToRefreshShop) return;
 
-        if(playerHoldingDownInteract) {
+        if (playerHoldingDownInteract) {
             payCurrencyUI.SetPlayerInteracting(false);
             playerHoldingDownInteract = false;
-        } else {
+        }
+        else {
             shopOpened = !shopOpened;
             OpenCloseShop(shopOpened);
         }

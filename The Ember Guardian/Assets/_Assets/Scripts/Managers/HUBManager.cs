@@ -672,6 +672,7 @@ public class HUBManager : MonoBehaviour
 
         }
         catch (Exception ex) {
+              Debug.LogException(ex);
         }
 
     }

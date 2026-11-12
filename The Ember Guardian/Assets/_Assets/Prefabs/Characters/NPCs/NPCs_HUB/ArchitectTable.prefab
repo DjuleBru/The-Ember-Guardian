@@ -2546,6 +2546,7 @@ MonoBehaviour:
   buttonFunctionText: {fileID: 5892741032220888378}
   buttonIcon: {fileID: 4718600960985837497}
   disabledButtonIconColor: {r: 0.6039216, g: 0.6039216, b: 0.6039216, a: 1}
+  selectedSlotButtonIconColor: {r: 0, g: 0, b: 0, a: 0}
 --- !u!114 &4716155855993733855
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2559,7 +2560,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 4
+    m_Mode: -1
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 2142036419731791115}
     m_SelectOnDown: {fileID: 0}
@@ -5655,6 +5656,7 @@ MonoBehaviour:
   buttonFunctionText: {fileID: 3448321931102612285}
   buttonIcon: {fileID: 4719062973673559604}
   disabledButtonIconColor: {r: 0.6039216, g: 0.6039216, b: 0.6039216, a: 1}
+  selectedSlotButtonIconColor: {r: 0, g: 0, b: 0, a: 0}
 --- !u!114 &2842801032871091773
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5668,7 +5670,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 4
+    m_Mode: -1
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 2142036419731791115}
     m_SelectOnDown: {fileID: 0}
@@ -6213,6 +6215,7 @@ MonoBehaviour:
   buttonFunctionText: {fileID: 971269526496308089}
   buttonIcon: {fileID: 7455349688327467311}
   disabledButtonIconColor: {r: 0.6037736, g: 0.6037736, b: 0.6037736, a: 1}
+  selectedSlotButtonIconColor: {r: 0.42352942, g: 0.8392157, b: 0.79607844, a: 1}
 --- !u!114 &6253649165432912563
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6226,7 +6229,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 4
+    m_Mode: -1
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 2142036419731791115}
@@ -7889,6 +7892,7 @@ MonoBehaviour:
   buttonFunctionText: {fileID: 7901521783156556691}
   buttonIcon: {fileID: 4876085966012861971}
   disabledButtonIconColor: {r: 0.6039216, g: 0.6039216, b: 0.6039216, a: 1}
+  selectedSlotButtonIconColor: {r: 0, g: 0, b: 0, a: 0}
 --- !u!114 &2218169727642861126
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7902,7 +7906,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 4
+    m_Mode: -1
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 2142036419731791115}
     m_SelectOnDown: {fileID: 0}
@@ -9273,6 +9277,7 @@ MonoBehaviour:
   buttonFunctionText: {fileID: 4804119209339188585}
   buttonIcon: {fileID: 8487746489077745835}
   disabledButtonIconColor: {r: 0.6039216, g: 0.6039216, b: 0.6039216, a: 1}
+  selectedSlotButtonIconColor: {r: 0, g: 0, b: 0, a: 0}
 --- !u!114 &4584919914989120858
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9286,7 +9291,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 4
+    m_Mode: -1
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 2142036419731791115}
     m_SelectOnDown: {fileID: 0}
@@ -9733,6 +9738,7 @@ MonoBehaviour:
   buttonFunctionText: {fileID: 2111716740213368552}
   buttonIcon: {fileID: 1404764895596699726}
   disabledButtonIconColor: {r: 0.6039216, g: 0.6039216, b: 0.6039216, a: 1}
+  selectedSlotButtonIconColor: {r: 0, g: 0, b: 0, a: 0}
 --- !u!114 &5869602206050454443
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9746,7 +9752,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 4
+    m_Mode: -1
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 2142036419731791115}
     m_SelectOnDown: {fileID: 0}
@@ -10504,6 +10510,7 @@ MonoBehaviour:
   buttonFunctionText: {fileID: 7220335088253276768}
   buttonIcon: {fileID: 2355190743180761106}
   disabledButtonIconColor: {r: 0.6037736, g: 0.6037736, b: 0.6037736, a: 1}
+  selectedSlotButtonIconColor: {r: 0.42352942, g: 0.8392157, b: 0.79607844, a: 1}
 --- !u!114 &8894138120169153732
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10517,7 +10524,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 4
+    m_Mode: -1
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 2142036419731791115}
@@ -11557,6 +11564,7 @@ MonoBehaviour:
   buttonFunctionText: {fileID: 7098703842794812478}
   buttonIcon: {fileID: 8605795438337071461}
   disabledButtonIconColor: {r: 0.6037736, g: 0.6037736, b: 0.6037736, a: 1}
+  selectedSlotButtonIconColor: {r: 0, g: 0, b: 0, a: 0}
 --- !u!114 &5891163064344477859
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12655,6 +12663,7 @@ MonoBehaviour:
   buttonFunctionText: {fileID: 6231344085809529057}
   buttonIcon: {fileID: 2780473130794954158}
   disabledButtonIconColor: {r: 0.6037736, g: 0.6037736, b: 0.6037736, a: 1}
+  selectedSlotButtonIconColor: {r: 0.42352942, g: 0.8392157, b: 0.79607844, a: 1}
 --- !u!114 &7465021483132029648
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12668,7 +12677,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 4
+    m_Mode: -1
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 2142036419731791115}
@@ -13618,6 +13627,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &308094893098117922 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1039478389079759425, guid: 1ad711397cd13a849b1294da7c2e49d1, type: 3}
+  m_PrefabInstance: {fileID: 732515237050380643}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 414d6f28061f27b49bb210a06c0dae66, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!224 &6286181784555319952 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6707948630105490419, guid: 1ad711397cd13a849b1294da7c2e49d1, type: 3}
@@ -13892,6 +13912,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &380448325968826960 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1039478389079759425, guid: 1ad711397cd13a849b1294da7c2e49d1, type: 3}
+  m_PrefabInstance: {fileID: 804850942419191825}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 414d6f28061f27b49bb210a06c0dae66, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!224 &6213854882496596962 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6707948630105490419, guid: 1ad711397cd13a849b1294da7c2e49d1, type: 3}
@@ -14140,6 +14171,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 1ad711397cd13a849b1294da7c2e49d1, type: 3}
+--- !u!114 &1768878479242530255 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1039478389079759425, guid: 1ad711397cd13a849b1294da7c2e49d1, type: 3}
+  m_PrefabInstance: {fileID: 1648503885513283470}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 414d6f28061f27b49bb210a06c0dae66, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!114 &2036754897257039745 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 766922851056209935, guid: 1ad711397cd13a849b1294da7c2e49d1, type: 3}
@@ -14415,6 +14457,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 1ad711397cd13a849b1294da7c2e49d1, type: 3}
+--- !u!114 &1849318554892985292 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1039478389079759425, guid: 1ad711397cd13a849b1294da7c2e49d1, type: 3}
+  m_PrefabInstance: {fileID: 1713304626929088909}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 414d6f28061f27b49bb210a06c0dae66, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!114 &2117335305914804610 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 766922851056209935, guid: 1ad711397cd13a849b1294da7c2e49d1, type: 3}
@@ -14811,6 +14864,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 1ad711397cd13a849b1294da7c2e49d1, type: 3}
+--- !u!114 &1281925351501406915 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1039478389079759425, guid: 1ad711397cd13a849b1294da7c2e49d1, type: 3}
+  m_PrefabInstance: {fileID: 2280695283400865922}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 414d6f28061f27b49bb210a06c0dae66, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!114 &1513772441314371725 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 766922851056209935, guid: 1ad711397cd13a849b1294da7c2e49d1, type: 3}
@@ -16560,6 +16624,18 @@ MonoBehaviour:
   tentBlueprintInitialCell: 58
   tentBlueprint: {fileID: 7352749004278029405}
   initialStructureBlueprintsParentGO: {fileID: 2820524238971920694}
+  botRowButtons:
+  - {fileID: 8580593657096996446}
+  - {fileID: 380448325968826960}
+  - {fileID: 9169997518605249832}
+  - {fileID: 1849318554892985292}
+  - {fileID: 308094893098117922}
+  - {fileID: 1768878479242530255}
+  - {fileID: 4791307541696910005}
+  - {fileID: 1281925351501406915}
+  - {fileID: 5413489869461951550}
+  undoButton: {fileID: 4716155855993733855}
+  copyButton: {fileID: 2218169727642861126}
 --- !u!114 &200113516765394155
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16587,7 +16663,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 622bd2de9ad36a54bbfb7394077be007, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  StopNavigationSelectedButton: {fileID: 6560301414536163508}
+  undoButton: {fileID: 2142923274134031916}
+  copyButton: {fileID: 5941445155717061243}
 --- !u!1001 &4084807030127878025
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -17201,6 +17278,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 6707948630105490419, guid: 1ad711397cd13a849b1294da7c2e49d1, type: 3}
   m_PrefabInstance: {fileID: 4993485164223909503}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &5413489869461951550 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1039478389079759425, guid: 1ad711397cd13a849b1294da7c2e49d1, type: 3}
+  m_PrefabInstance: {fileID: 4993485164223909503}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 414d6f28061f27b49bb210a06c0dae66, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!114 &5758067670149373552 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 766922851056209935, guid: 1ad711397cd13a849b1294da7c2e49d1, type: 3}
@@ -17947,6 +18035,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 6707948630105490419, guid: 1ad711397cd13a849b1294da7c2e49d1, type: 3}
   m_PrefabInstance: {fileID: 5481686433061521652}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &4791307541696910005 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1039478389079759425, guid: 1ad711397cd13a849b1294da7c2e49d1, type: 3}
+  m_PrefabInstance: {fileID: 5481686433061521652}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 414d6f28061f27b49bb210a06c0dae66, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!114 &5095388128229726459 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 766922851056209935, guid: 1ad711397cd13a849b1294da7c2e49d1, type: 3}
@@ -19596,6 +19695,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &9169997518605249832 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1039478389079759425, guid: 1ad711397cd13a849b1294da7c2e49d1, type: 3}
+  m_PrefabInstance: {fileID: 8155623371219318633}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 414d6f28061f27b49bb210a06c0dae66, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1001 &8293733767144663023
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -20210,5 +20320,16 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!114 &8580593657096996446 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1039478389079759425, guid: 1ad711397cd13a849b1294da7c2e49d1, type: 3}
+  m_PrefabInstance: {fileID: 8752917874101181471}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 414d6f28061f27b49bb210a06c0dae66, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 

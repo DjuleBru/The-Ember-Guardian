@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 public class CampEditManager : MonoBehaviour {
     public static CampEditManager Instance;
@@ -34,6 +35,11 @@ public class CampEditManager : MonoBehaviour {
     [SerializeField] private StructureBlueprint tentBlueprint;
     [SerializeField] private Dictionary<int, StructureBlueprint> placedStructureBlueprints = new Dictionary<int, StructureBlueprint>();
     [SerializeField] private GameObject initialStructureBlueprintsParentGO;
+
+    [SerializeField] private List<ButtonUI> botRowButtons;
+    [SerializeField] private Button undoButton;
+    [SerializeField] private Button copyButton;
+
     List<StructurePlacementData> savedLayout = new List<StructurePlacementData>();
     private List<StructureSO.StructureType> structureTypesUnlockedThisSession = new List<StructureSO.StructureType>();
     private CampGrid campGrid;
@@ -113,6 +119,8 @@ public class CampEditManager : MonoBehaviour {
 
         scrollRectEvents.OnDragEnded += ScrollRectEvents_OnDragEnded;
         scrollRectEvents.OnDragStarted += ScrollRectEvents_OnDragStarted;
+
+        UpdateBotRowButtonsNavigation();
 
         // Check if no structure was saved
         if (savedLayout.Count == 0) return;
@@ -548,6 +556,7 @@ public class CampEditManager : MonoBehaviour {
         if (fromPlayerAction) {
             // Empty saved layout = default layout
             WriteSavedLayout();
+            UpdateBotRowButtonsNavigation();
             OnUndoAvailabilityChanged?.Invoke(this, EventArgs.Empty);
         }
 
@@ -585,6 +594,7 @@ public class CampEditManager : MonoBehaviour {
     private void CommitLayoutChange() {
         undoStack.Add(savedLayout);
         SaveCampLayout();
+        UpdateBotRowButtonsNavigation();
         OnUndoAvailabilityChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -624,6 +634,7 @@ public class CampEditManager : MonoBehaviour {
         ApplySavedLayout();
 
         OnUndoPressed?.Invoke(this, EventArgs.Empty);
+        UpdateBotRowButtonsNavigation();
         OnUndoAvailabilityChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -650,6 +661,7 @@ public class CampEditManager : MonoBehaviour {
         ApplySavedLayout();
 
         OnActiveSlotChanged?.Invoke(this, EventArgs.Empty);
+        UpdateBotRowButtonsNavigation();
         OnUndoAvailabilityChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -674,7 +686,27 @@ public class CampEditManager : MonoBehaviour {
         ApplySavedLayout();
 
         OnLayoutPasted?.Invoke(this, EventArgs.Empty);
+        UpdateBotRowButtonsNavigation();
         OnUndoAvailabilityChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    // Bot row buttons go down to Undo when it is available, otherwise to Copy.
+    // Explicit navigation does not skip non-interactable targets, hence this manual switch.
+    private void UpdateBotRowButtonsNavigation() {
+        Selectable selectOnDown;
+        if (GetUndoAvailable()) {
+            selectOnDown = undoButton;
+        }
+        else {
+            selectOnDown = copyButton;
+        }
+
+        foreach (ButtonUI buttonUI in botRowButtons) {
+            Button button = buttonUI.GetComponent<Button>();
+            Navigation navigation = button.navigation;
+            navigation.selectOnDown = selectOnDown;
+            button.navigation = navigation;
+        }
     }
 
     public bool GetCampLayoutCustomized() {

@@ -128,7 +128,7 @@ public class Portal : MonoBehaviour
     }
 
     private void CheckPortalNotUnlockedBug() {
-        StartCoroutine(CheckPortalNotUnlockedBugAfterFrame());
+        HUBManager.Instance.StartCoroutine(CheckPortalNotUnlockedBugAfterFrame());
     }
 
     private IEnumerator CheckPortalNotUnlockedBugAfterFrame() {
@@ -286,6 +286,7 @@ public class Portal : MonoBehaviour
 
         if(isEndLevelTeleporter) {
             LevelManager.Instance.SaveLevelCompletedProgression();
+            SaveCompletedLevelInJournal(LevelManager.Instance.GetLevelSO());
             SceneLoader.Instance.LoadHub(2f);
             MetaProgressionManager.Instance.SetNextHubArrivalThroughPortal(true);
 
@@ -449,6 +450,19 @@ public class Portal : MonoBehaviour
     public int GetPortalNumber() {
         return portalNumber;
     }
+
+    private void SaveCompletedLevelInJournal(LevelSO levelSO) {
+        string journalPath = "ProgressionJournal.es3";
+        // Same key format as in SaveFile.es3 : "Level6 (LevelSO)_Completed"
+        string completedKey = levelSO.ToString() + "_Completed";
+
+        List<string> completedKeys = ES3.Load("completedLevelKeys", journalPath, new List<string>());
+        if (!completedKeys.Contains(completedKey)) {
+            completedKeys.Add(completedKey);
+            ES3.Save("completedLevelKeys", completedKeys, journalPath);
+        }
+    }
+
     private void OnDisable() {
         StopAllCoroutines();
     }

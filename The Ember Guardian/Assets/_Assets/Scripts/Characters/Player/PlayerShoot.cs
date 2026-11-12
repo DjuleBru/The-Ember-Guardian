@@ -958,26 +958,36 @@ public class PlayerShoot : MonoBehaviour
 
         if (heldGun.GetGunSO().gunType == GunSO.GunType.Sniper) {
             if(!secondarySecondaryAbilityEquipped) {
-                OnPlayerAimedSightStarted?.Invoke(this, EventArgs.Empty);
-                OnWeaponSecondaryAbilityStarted?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
-                secondaryAbilityActive = true;
+                if (!secondaryAbilityActive) {
+                    OnPlayerAimedSightStarted?.Invoke(this, EventArgs.Empty);
+                    OnWeaponSecondaryAbilityStarted?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {
+                        triggerSFX = true
+                    });
+                    secondaryAbilityActive = true;
+                }
             }
 
-            if(secondarySecondaryAbilityEquipped) {
+            if (secondarySecondaryAbilityEquipped) {
                 sniperPiercingRoundsActive = !sniperPiercingRoundsActive;
 
                 if (sniperPiercingRoundsActive) {
                     shotNeedsLoading = true;
                     loadingShotHeldGunTime = 1.025f;
                     loadingShotTime = 1.025f;
-                    OnWeaponSecondaryAbilityStarted?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
+                    OnWeaponSecondaryAbilityStarted?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {
+                        triggerSFX = true
+                    });
                 }
                 else {
                     shotNeedsLoading = false;
-                    OnWeaponSecondaryAbilityEnded?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
+                    OnWeaponSecondaryAbilityEnded?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {
+                        triggerSFX = true
+                    });
                 }
 
-                OnPlayerSwitchedFireMode?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
+                OnPlayerSwitchedFireMode?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {
+                    triggerSFX = true
+                });
             }
 
         }
@@ -1227,7 +1237,8 @@ public class PlayerShoot : MonoBehaviour
         rightClickHeldDown = false;
         bool secondarySecondaryAbilityEquipped = debugUseSecondSecondaryAbility;
 
-        if (!Player.Instance.GetPlayerControlInputsEnabled()) return;
+        //if (!Player.Instance.GetPlayerControlInputsEnabled()) return;
+
         if (secondaryAbilityActive) {
 
             if (heldGun.GetGunSO().gunType == GunSO.GunType.Sniper) {
@@ -1794,22 +1805,23 @@ public class PlayerShoot : MonoBehaviour
 
     private void Player_OnPlayerDied(object sender, EventArgs e) {
 
-        if(settingUpLMG || holdingStationaryGun) {
+        if (settingUpLMG || holdingStationaryGun) {
             RemoveLMGBipod(true);
         }
 
-        if(secondaryAbilityActive) {
-            bool primarySecondaryAbilityEquipped = debugUseFirstSecondaryAbility;
-            bool secondarySecondaryAbilityEquipped = debugUseSecondSecondaryAbility;
+        if (secondaryAbilityActive) {
+            bool secondarySecondaryAbilityEquipped = heldGun.GetSecondSecondaryAbilityEquipped();
 
-            if (heldGun.GetGunSO().gunType == GunSO.GunType.Sniper && primarySecondaryAbilityEquipped) {
+            if (heldGun.GetGunSO().gunType == GunSO.GunType.Sniper && !secondarySecondaryAbilityEquipped) {
                 OnPlayerAimedSightEnded?.Invoke(this, EventArgs.Empty);
-                OnWeaponSecondaryAbilityEnded?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {triggerSFX = true});
+                OnWeaponSecondaryAbilityEnded?.Invoke(this, new OnGunSecondaryFireModeActivatedEventArgs {
+                    triggerSFX = false
+                });
                 secondaryAbilityActive = false;
             }
         }
 
-        if(swappingGun) {
+        if (swappingGun) {
             InterruptGunSwap();
         }
 

@@ -225,6 +225,13 @@ public class GunSpotLight : MonoBehaviour
             laserShouldBeActive = false;
         }
 
+        if (GameInput.Instance.IsUsingGamepad()) {
+            laserLightActiveWithInput = true;
+        }
+        else {
+            laserLightActiveWithInput = false;
+            gunLaserLight.intensity = 0;
+        }
         if (!laserLightActiveWithInput && !DebugManager.Instance.GetDebugShowLaser()) {
             laserShouldBeActive = false;
         }
@@ -252,6 +259,13 @@ public class GunSpotLight : MonoBehaviour
         if (playerJustTeleportedStatic || playerTeleporting || playerSteppedOnPortal) {
             laserShouldBeActive = false;
         }
+
+        //Debug.Log("aiming " + aiming);
+        //Debug.Log("laserLightActiveWithInput " + laserLightActiveWithInput);
+        //Debug.Log("reloading " + reloading);
+        //Debug.Log("rolling " + rolling);
+        //Debug.Log("shotCoolingDown " + shotCoolingDown);
+        //Debug.Log("swappingGun " + swappingGun);
 
         float targetIntensity = (laserShouldBeActive && laserLightActive) ? laserBaseIntensity : 0f;
         LerpLaserLightIntensity(targetIntensity, lerpDuration);

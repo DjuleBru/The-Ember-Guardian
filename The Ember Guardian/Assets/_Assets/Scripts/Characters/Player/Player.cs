@@ -388,7 +388,7 @@ public class Player : MonoBehaviour, IDamageable
         // Move, aim, shoot
         if (SavingManager_Level.Instance != null && SavingManager_Level.Instance.GetLoading()) return false;
 
-        return GetAllMenusClosed() && GetInteractingWithNoOtherObject() && !dead && !cameraHasOtherTarget && !cameraHasOtherTarget && !pettingDog;
+        return GetAllMenusClosed() && GetInteractingWithNoOtherObject() && !dead && !cameraHasOtherTarget && !pettingDog;
     }
 
     public bool GetCanInteractWithStructureLocation() {

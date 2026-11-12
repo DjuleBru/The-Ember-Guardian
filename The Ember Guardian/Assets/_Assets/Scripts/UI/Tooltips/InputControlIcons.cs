@@ -564,7 +564,7 @@ public class InputControlIcons : MonoBehaviour
     [Button]
     public Sprite GetSingleControlIconSprite(GameInput.Binding control, bool gamepad) {
         string binding = GameInput.Instance.GetBindingText(control, gamepad);
-        Debug.Log(control +" binding " + binding);
+        //Debug.Log(control +" binding " + binding);
         if (gamepad) {
             if (gamepadIconLookup.TryGetValue(binding, out Sprite gamepadSprite)) {
                 return gamepadSprite;

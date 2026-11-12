@@ -24,6 +24,7 @@ public class GeneralEditionButtons : ButtonUI {
     [SerializeField] private TextMeshProUGUI buttonFunctionText;
     [SerializeField] private Image buttonIcon;
     [SerializeField] private Color disabledButtonIconColor;
+    [SerializeField] private Color selectedSlotButtonIconColor;
     private Button button;
 
     private void Awake() {
@@ -120,6 +121,15 @@ public class GeneralEditionButtons : ButtonUI {
     private void SetButtonEnabled(bool enabled) {
         bool wasSelected = EventSystem.current != null && EventSystem.current.currentSelectedGameObject == gameObject;
 
+
+        if (buttonType == ButtonType.Slot1 || buttonType == ButtonType.Slot2 || buttonType == ButtonType.Slot3) {
+            if (!enabled) {
+                buttonIcon.color = selectedSlotButtonIconColor;
+                button.interactable = true;
+                return;
+            }
+        }
+
         // interactable instead of enabled: a disabled Button component no longer receives
         // gamepad Move events, so the navigation would get stuck on it
         button.interactable = enabled;
@@ -130,6 +140,7 @@ public class GeneralEditionButtons : ButtonUI {
         else {
             buttonIcon.color = disabledButtonIconColor;
         }
+
 
         // Gamepad: if the selected button gets disabled (ex. last Undo, clicked slot), move the selection to a neighbour
         if (!enabled && wasSelected && GameInput.Instance.IsUsingGamepad()) {
