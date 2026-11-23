@@ -106,7 +106,9 @@ public class PlayerAim : MonoBehaviour
     private float maxWeaponRangeForGamepadAim = 13.5f;
     private float cursorLerpSpeed = 15f;
 
+    [SerializeField, Range(0f, 1f)] private float aimAssistInnerConeRatio = 0.5f;
     private Transform currentAutoAimTarget;
+    private Vector2 aimAssistTargetPos;
     private RaycastHit2D closestHit;
     private bool hasClosestHit = false;
 
@@ -245,14 +247,21 @@ public class PlayerAim : MonoBehaviour
 
         Vector3 rayOrigin = gunTransform.position;
 
+        float weaponRangeClamped = Mathf.Clamp(weaponRange, 0, maxWeaponRangeForGamepadAim);
+
         // Ajustement dynamique de la distance du curseur
         float stickIntensity = Mathf.Clamp01(lookInput.magnitude);
         // Distance max depend du stick (.5f * range pour au repos, .9f*range si pousse)
         float baseDistanceFactor = Mathf.Lerp(restingCursorDistanceMultiplier, activeAimCursorDistanceMultiplier, stickIntensity);
 
+        // Aim assist target: put the cursor at the enemy distance (direction stays the assisted one)
+        if (currentAutoAimTarget != null) {
+            float distanceToTarget = Vector2.Distance(rayOrigin, aimAssistTargetPos);
+            baseDistanceFactor = distanceToTarget / weaponRangeClamped;
+        }
+
         currentCursorDistanceFactor = Mathf.Lerp(currentCursorDistanceFactor, baseDistanceFactor, Time.deltaTime * cursorLerpSpeed);
 
-        float weaponRangeClamped = Mathf.Clamp(weaponRange, 0, maxWeaponRangeForGamepadAim);
         // Position finale du viseur
         virtualMousePosition = rayOrigin + (Vector3)(aimDir.normalized * weaponRangeClamped * currentCursorDistanceFactor);
 
@@ -504,11 +513,19 @@ public class PlayerAim : MonoBehaviour
             return stickAngle;
         }
 
+        // Used by HandleAimGamepad to place the cursor at the enemy distance
+        aimAssistTargetPos = bestEnemyPos;
+
         Vector2 dirToEnemy = bestEnemyPos - origin;
         float enemyAngle = Mathf.Atan2(dirToEnemy.y, dirToEnemy.x) * Mathf.Rad2Deg;
 
-        // Weight is 0 at the cone edge, so the assist never pops in
-        float weight = Mathf.SmoothStep(0f, 1f, 1f - bestAngleToEnemy / bestConeAngle);
+        // Full weight inside the inner cone, linear falloff to 0 at the cone edge
+        float innerConeAngle = bestConeAngle * aimAssistInnerConeRatio;
+        float weight = 1f;
+        if (bestAngleToEnemy > innerConeAngle) {
+            weight = 1f - Mathf.InverseLerp(innerConeAngle, bestConeAngle, bestAngleToEnemy);
+        }
+
         float angleDelta = Mathf.DeltaAngle(stickAngle, enemyAngle);
 
         return stickAngle + angleDelta * weight * aimAssistStrength;

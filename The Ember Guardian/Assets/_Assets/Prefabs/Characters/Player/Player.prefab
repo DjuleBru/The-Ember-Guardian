@@ -133209,13 +133209,14 @@ MonoBehaviour:
   barricadesLayer:
     serializedVersion: 2
     m_Bits: 131072
-  aimAssistStrength: 0.8
-  aimAssistTargetStickiness: 0.9
-  autoAimConeAngle: 12.5
+  aimAssistStrength: 0.7
+  aimAssistTargetStickiness: 0.5
+  autoAimConeAngle: 15
   maxAutoAimConeAngle: 30
   distanceToHaveMinAutoAimConeAngle: 10
   distanceToHaveMaxAutoAimConeAngle: 0.5
   detectionRange: 15
+  aimAssistInnerConeRatio: 0.5
 --- !u!114 &2056211537011623009
 MonoBehaviour:
   m_ObjectHideFlags: 0
