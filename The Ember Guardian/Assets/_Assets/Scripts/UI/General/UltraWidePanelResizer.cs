@@ -3,8 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class UltraWidePanelResizer : MonoBehaviour
-{
+public class UltraWidePanelResizer : MonoBehaviour {
     [Header("ULTRA WIDE - STRETCHED (RectTransform: Left / Bottom / Right / Top)")]
 
     [Tooltip("RectTransform.offsetMin.x => Left")]
@@ -33,6 +32,38 @@ public class UltraWidePanelResizer : MonoBehaviour
     [Tooltip("RectTransform.sizeDelta.y => Height")]
     [SerializeField] private float ultraWidePanelHeight;
 
+    [Header("SUPER ULTRA WIDE (32:9) - If disabled, ultra wide values are used")]
+
+    [SerializeField] private bool useSuperUltraWideValues;
+
+    [Header("SUPER ULTRA WIDE - STRETCHED (RectTransform: Left / Bottom / Right / Top)")]
+
+    [Tooltip("RectTransform.offsetMin.x => Left")]
+    [SerializeField] private float superUltraWidePanelOffsetMinX;
+
+    [Tooltip("RectTransform.offsetMin.y => Bottom")]
+    [SerializeField] private float superUltraWidePanelOffsetMinY;
+
+    [Tooltip("RectTransform.offsetMax.x => Right")]
+    [SerializeField] private float superUltraWidePanelOffsetMaxX;
+
+    [Tooltip("RectTransform.offsetMax.y => Top")]
+    [SerializeField] private float superUltraWidePanelOffsetMaxY;
+
+    [Header("SUPER ULTRA WIDE - NON STRETCHED (RectTransform: Pos X / Pos Y / Width / Height)")]
+
+    [Tooltip("RectTransform.anchoredPosition.x => Pos X")]
+    [SerializeField] private float superUltraWidePanelPosX;
+
+    [Tooltip("RectTransform.anchoredPosition.y => Pos Y")]
+    [SerializeField] private float superUltraWidePanelPosY;
+
+    [Tooltip("RectTransform.sizeDelta.x => Width")]
+    [SerializeField] private float superUltraWidePanelWidth;
+
+    [Tooltip("RectTransform.sizeDelta.y => Height")]
+    [SerializeField] private float superUltraWidePanelHeight;
+
     [Header("VERTICAL MODE (RectTransform: Pos X / Pos Y / Width / Height)")]
 
     [Tooltip("RectTransform.anchoredPosition.x => Pos X")]
@@ -47,6 +78,9 @@ public class UltraWidePanelResizer : MonoBehaviour
     [SerializeField] private bool onlyVerticalResize;
     [SerializeField] private bool stretchedPanel;
 
+    private const float ULTRA_WIDE_MIN_RATIO = 2.33f;       // 21:9 (2560x1080, 3440x1440)
+    private const float SUPER_ULTRA_WIDE_MIN_RATIO = 3.2f;  // 32:9 (5120x1440, 3840x1080) = 3.56
+
     private RectTransform rt;
     void Start() {
         rt = GetComponent<RectTransform>();
@@ -54,24 +88,42 @@ public class UltraWidePanelResizer : MonoBehaviour
         float aspectRatio = (float)Screen.width / Screen.height;
         if (SceneLoader.Instance.IsSteamDeck()) return;
 
-        if (aspectRatio >= 2.33f) {
-            if (stretchedPanel) {
+        if (aspectRatio < ULTRA_WIDE_MIN_RATIO) return;
 
-                if (onlyVerticalResize) {
-                    rt.offsetMin = new Vector2(rt.offsetMin.x, ultraWidePanelOffsetMinY);
-                    rt.offsetMax = new Vector2(rt.offsetMax.x, ultraWidePanelOffsetMaxY);
-                }
-                else {
-                    rt.offsetMin = new Vector2(ultraWidePanelOffsetMinX, ultraWidePanelOffsetMinY);
-                    rt.offsetMax = new Vector2(ultraWidePanelOffsetMaxX, ultraWidePanelOffsetMaxY);
-                }
-            }
-            else {
-                rt.sizeDelta = new Vector2(ultraWidePanelWidth, ultraWidePanelHeight);
-                rt.anchoredPosition = new Vector2(ultraWidePanelPosX, ultraWidePanelPosY);
-            }
+        float offsetMinX = ultraWidePanelOffsetMinX;
+        float offsetMinY = ultraWidePanelOffsetMinY;
+        float offsetMaxX = ultraWidePanelOffsetMaxX;
+        float offsetMaxY = ultraWidePanelOffsetMaxY;
+        float posX = ultraWidePanelPosX;
+        float posY = ultraWidePanelPosY;
+        float width = ultraWidePanelWidth;
+        float height = ultraWidePanelHeight;
+
+        if (aspectRatio >= SUPER_ULTRA_WIDE_MIN_RATIO && useSuperUltraWideValues) {
+            offsetMinX = superUltraWidePanelOffsetMinX;
+            offsetMinY = superUltraWidePanelOffsetMinY;
+            offsetMaxX = superUltraWidePanelOffsetMaxX;
+            offsetMaxY = superUltraWidePanelOffsetMaxY;
+            posX = superUltraWidePanelPosX;
+            posY = superUltraWidePanelPosY;
+            width = superUltraWidePanelWidth;
+            height = superUltraWidePanelHeight;
         }
 
-        return;
+        if (stretchedPanel) {
+
+            if (onlyVerticalResize) {
+                rt.offsetMin = new Vector2(rt.offsetMin.x, offsetMinY);
+                rt.offsetMax = new Vector2(rt.offsetMax.x, offsetMaxY);
+            }
+            else {
+                rt.offsetMin = new Vector2(offsetMinX, offsetMinY);
+                rt.offsetMax = new Vector2(offsetMaxX, offsetMaxY);
+            }
+        }
+        else {
+            rt.sizeDelta = new Vector2(width, height);
+            rt.anchoredPosition = new Vector2(posX, posY);
+        }
     }
 }
