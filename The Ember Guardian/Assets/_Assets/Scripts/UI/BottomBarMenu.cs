@@ -20,6 +20,11 @@ public class BottomBarMenu : MonoBehaviour
         Application.OpenURL(url);
     }
 
+    public void OpenSteamGuardian() {
+        string url = "https://store.steampowered.com/app/5010040/The_Steam_Guardian/";
+        Application.OpenURL(url);
+    }
+
     public void OpenBugReportForm() {
         string url = "https://docs.google.com/forms/d/e/1FAIpQLSdmOyCWxbXn1ikaSVR_9YUrNv_UbGLpT-aJQ6YBe4GZulGbEA/viewform?usp=header";
         Application.OpenURL(url);

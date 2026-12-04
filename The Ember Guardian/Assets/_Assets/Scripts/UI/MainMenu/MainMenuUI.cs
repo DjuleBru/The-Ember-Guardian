@@ -23,14 +23,17 @@ public class MainMenuUI : MonoBehaviour {
 
     [SerializeField] protected GameObject mainMenuPanel;
     [SerializeField] protected GameObject fullGameDescriptionPanel;
+    [SerializeField] protected GameObject steamGuardianPanel;
     [SerializeField] protected Animator mainMenuPanelAnimator;
     [SerializeField] protected Button continueButton;
     [SerializeField] protected Button newGameButton;
+    [SerializeField] protected Button steamGuardianButton;
     [SerializeField] protected Button discordButton;
     [SerializeField] protected Button hordeModeButton;
     [SerializeField] protected Button settingsButton;
     [SerializeField] protected Button wishlistButton_Menu;
     [SerializeField] protected Button wishlistButton_FullGamePanel;
+    [SerializeField] protected Button wishlistButton_SteamGuardianPanel;
     [SerializeField] protected GameObject standardMenuGO;
     [SerializeField] protected GameObject hordeModeMenuGO;
     [SerializeField] protected Button hordeMode_newGameGameButton;
@@ -74,23 +77,33 @@ public class MainMenuUI : MonoBehaviour {
             logoImage.sprite = demoLogo;
             wishlistButton_Menu.gameObject.SetActive(true);
             fullGameDescriptionPanel.SetActive(true);
+            steamGuardianPanel.SetActive(false);
         }
         else {
             logoImage.sprite = fullGameLogo;
             wishlistButton_Menu.gameObject.SetActive(false);
             fullGameDescriptionPanel.SetActive(false);
+
+            bool steamGuardianPanelClosed = ES3.Load("steamGuardianPanelClosed", false);
+            if (steamGuardianPanelClosed) {
+                steamGuardianPanel.SetActive(false);
+            }
+            else {
+                steamGuardianPanel.SetActive(true);
+            }
         }
 
         CheckBackFromHordeMode();
 
         if (!VersioningManager.Instance.CheckNewSaveFile() && !VersioningManager.Instance.CheckIncompatibleSaveFile()) {
 
-            if(CorruptedSaveRestorer.Instance.GetCorruptedSaveFileDetected()) {
+            if (CorruptedSaveRestorer.Instance.GetCorruptedSaveFileDetected()) {
 
                 MainMenuUI_StartupMessagePanel.Instance.OpenPanel();
                 MainMenuUI_StartupMessagePanel.Instance.SetErasedSaveFilePanel();
 
-            } else {
+            }
+            else {
 
                 HandleMenuStartup();
 
@@ -450,19 +463,21 @@ public class MainMenuUI : MonoBehaviour {
     private void InitializeButtonNavigation() {
         Navigation wishlishButtonNav = wishlistButton_Menu.navigation;
         Navigation wishlishButtonFullGamePanelNav = wishlistButton_FullGamePanel.navigation;
+        Navigation wishlishButtonSteamGuardianNav = wishlistButton_SteamGuardianPanel.navigation;
         Navigation newGameButtonNav = newGameButton.navigation;
         Navigation resumeGameButtonNav = continueButton.navigation;
         Navigation discordButtonNav = discordButton.navigation;
+        Navigation steamGuardianButtonNav = steamGuardianButton.navigation;
         Navigation settingsButtonNav = settingsButton.navigation;
 
         Debug.Log("MetaProgressionManager.Instance.GetSavedOnce() " + MetaProgressionManager.Instance.GetSavedOnce());
         if (!MetaProgressionManager.Instance.GetSavedOnce()) {
-            discordButtonNav.selectOnLeft = newGameButton;
-            discordButton.navigation = discordButtonNav;
+            steamGuardianButtonNav.selectOnLeft = newGameButton;
+            steamGuardianButton.navigation = steamGuardianButtonNav;
         }
         else {
-            discordButtonNav.selectOnLeft = continueButton;
-            discordButton.navigation = discordButtonNav;
+            steamGuardianButtonNav.selectOnLeft = continueButton;
+            steamGuardianButton.navigation = steamGuardianButtonNav;
 
         }
 
@@ -506,9 +521,13 @@ public class MainMenuUI : MonoBehaviour {
 
 
             if (!MetaProgressionManager.Instance.GetSavedOnce()) {
+                wishlishButtonSteamGuardianNav.selectOnLeft = newGameButton;
+                wishlistButton_SteamGuardianPanel.navigation = wishlishButtonSteamGuardianNav;
                 newGameText.fontMaterial = LocalizationManager.Instance.GetBlueGlowMaterial();
             }
             else {
+                wishlishButtonSteamGuardianNav.selectOnLeft = continueButton;
+                wishlistButton_SteamGuardianPanel.navigation = wishlishButtonSteamGuardianNav;
                 continueGameText.fontMaterial = LocalizationManager.Instance.GetBlueGlowMaterial();
             }
 
@@ -539,6 +558,12 @@ public class MainMenuUI : MonoBehaviour {
     public void ShowAllMenuUI() {
         mainMenuPanel.gameObject.SetActive(true);
         mainMenuPanelOpen = true;
+    }
+
+    public void CloseSteamGuardianPanel() {
+        steamGuardianPanel.gameObject.SetActive(false);
+
+        ES3.Save("steamGuardianPanelClosed", true);
     }
 
     private void OnDestroy() {

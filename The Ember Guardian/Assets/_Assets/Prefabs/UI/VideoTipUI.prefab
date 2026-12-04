@@ -977,6 +977,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5bb1d1606edd50a4f8bad59c93e67daa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  openSteamGuardianPage: 0
 --- !u!1 &853833582069785670
 GameObject:
   m_ObjectHideFlags: 0
@@ -1097,8 +1098,8 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 8092972153247137310}
   m_HandleRect: {fileID: 5019738915690030307}
   m_Direction: 2
-  m_Value: 0.99999994
-  m_Size: 0.3167112
+  m_Value: 1.0000001
+  m_Size: 0.31671125
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:
@@ -2406,7 +2407,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 92.545, y: -22.5}
+  m_AnchoredPosition: {x: 92.545, y: -0}
   m_SizeDelta: {x: 185.09, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &714754147309550413
@@ -3913,7 +3914,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 0, y: -0}
-  m_SizeDelta: {x: 504.83, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &3103499037619828423
 CanvasRenderer:
@@ -4106,6 +4107,15 @@ MonoBehaviour:
   ultraWidePanelPosY: 0
   ultraWidePanelWidth: 0
   ultraWidePanelHeight: 0
+  useSuperUltraWideValues: 0
+  superUltraWidePanelOffsetMinX: 0
+  superUltraWidePanelOffsetMinY: 0
+  superUltraWidePanelOffsetMaxX: 0
+  superUltraWidePanelOffsetMaxY: 0
+  superUltraWidePanelPosX: 0
+  superUltraWidePanelPosY: 0
+  superUltraWidePanelWidth: 0
+  superUltraWidePanelHeight: 0
   verticalPanelPosX: 0
   verticalPanelPosY: 0
   verticalPanelWidth: 0
