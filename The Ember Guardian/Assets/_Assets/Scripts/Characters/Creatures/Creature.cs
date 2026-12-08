@@ -408,7 +408,7 @@ public class Creature : Mob
 
     [Button]
     protected void EliteDropGems() {
-        int randomRequestedAmount = GetDroppedGems(0.5f, 2);
+        int randomRequestedAmount = GetDroppedGems(0.55f, 2);
 
         if (!GemDropManager.Instance.TrySpendFromDropPool(randomRequestedAmount, out int actualDropAmount))
             return;

@@ -96,10 +96,6 @@ public class Scavengable : MonoBehaviour, IDamageable, IScavengable {
         payOrbsUI.OnCurrencyPaymentSuccess += PayOrbsUI_OnOrbPaymentSuccess;
         payOrbsUI.SetOrbTemplateUIList(scavengeStructureCurrencyTemplates);
 
-        if(currencyTypeCollected == PlayerCurrencies.CurrencyType.ammo) {
-            StartCoroutine(SetAmmoTypeCollected());
-        }
-
         if(isMine) {
             timeToMineOneResource = initialTimeToMineOneResource;
             miningTimer = timeToMineOneResource;
@@ -113,7 +109,13 @@ public class Scavengable : MonoBehaviour, IDamageable, IScavengable {
         if (!isMine) return;
         if (minersMiningList.Count == 0) return;
 
-        miningTimer -= Time.deltaTime * minersMiningList.Count;
+        float miningSpeed = minersMiningList.Count;
+        if (GetCurrencyTypeToSpawn() == PlayerCurrencies.CurrencyType.ammo_special) {
+            // Special ammo takes twice as long to mine
+            miningSpeed /= 2;
+        }
+
+        miningTimer -= Time.deltaTime * miningSpeed;
 
         if(miningTimer <= 0) {
             timeToMineOneResource += miningTimeIncreasePerResourceExtracted;
@@ -143,18 +145,26 @@ public class Scavengable : MonoBehaviour, IDamageable, IScavengable {
         }
     }
 
-    private IEnumerator SetAmmoTypeCollected() {
-        yield return new WaitForSeconds(1f);
-        bool secondaryGunUnlocked = PlayerShoot.Instance.GetSecondaryGunSO() != null;
+    private PlayerCurrencies.CurrencyType GetCurrencyTypeToSpawn() {
+        // Ammo type depends on the guns carried when the currency is spawned
+        if (currencyTypeCollected != PlayerCurrencies.CurrencyType.ammo) return currencyTypeCollected;
 
-        if (PlayerShoot.Instance.GetPrimaryGunSO().ammoTypeUsed == PlayerCurrencies.CurrencyType.ammo_special || (secondaryGunUnlocked && PlayerShoot.Instance.GetSecondaryGunSO().ammoTypeUsed == PlayerCurrencies.CurrencyType.ammo_special)) {
-            luckyPickaxeCurrencyTypeCollected = PlayerCurrencies.CurrencyType.ammo_special;
-            
-            if (PlayerShoot.Instance.GetPrimaryGunSO().ammoTypeUsed == PlayerCurrencies.CurrencyType.ammo_special && (secondaryGunUnlocked && PlayerShoot.Instance.GetSecondaryGunSO().ammoTypeUsed == PlayerCurrencies.CurrencyType.ammo_special)) {
-                currencyTypeCollected = PlayerCurrencies.CurrencyType.ammo_special;
-                timeToMineOneResource *= 2;
-            }
+        if (PlayerShoot.Instance.GetHasOnlySpecialAmmo()) {
+            return PlayerCurrencies.CurrencyType.ammo_special;
         }
+
+        return PlayerCurrencies.CurrencyType.ammo;
+    }
+
+    private PlayerCurrencies.CurrencyType GetLuckyPickaxeCurrencyTypeToSpawn() {
+        // Ammo type depends on the guns carried when the currency is spawned
+        if (currencyTypeCollected != PlayerCurrencies.CurrencyType.ammo) return luckyPickaxeCurrencyTypeCollected;
+
+        if (PlayerShoot.Instance.GetHasOnlySpecialAmmo() || PlayerShoot.Instance.GetHasBothAmmoTypes()) {
+            return PlayerCurrencies.CurrencyType.ammo_special;
+        }
+
+        return luckyPickaxeCurrencyTypeCollected;
     }
 
     protected void PayOrbsUI_OnOrbPaymentSuccess(object sender, EventArgs e) {
@@ -221,16 +231,16 @@ public class Scavengable : MonoBehaviour, IDamageable, IScavengable {
 
     private void AddCurrencyToMiner() {
         MinerJob minerJob = minerAssignedList[UnityEngine.Random.Range(0, minerAssignedList.Count)];
-        minerJob.GetComponent<Worker>().CollectCurrency(currencyTypeCollected);
+        minerJob.GetComponent<Worker>().CollectCurrency(GetCurrencyTypeToSpawn());
 
         float luckyPickaxeChance = UnityEngine.Random.Range(0f, 1f);
         if (luckyPickaxeChance < WorkerStats.Instance.GetMinerLuckyPickaxeProb()) {
-            minerJob.GetComponent<Worker>().CollectCurrency(luckyPickaxeCurrencyTypeCollected);
+            minerJob.GetComponent<Worker>().CollectCurrency(GetLuckyPickaxeCurrencyTypeToSpawn());
         }
     }
 
     private void SpawnCurrency() {
-        Collectible collectible = Instantiate(CurrenciesManager.Instance.GetCurrencyPrefab(currencyTypeCollected), currencySpawnPoint.position, Quaternion.identity).GetComponent<Collectible>();
+        Collectible collectible = Instantiate(CurrenciesManager.Instance.GetCurrencyPrefab(GetCurrencyTypeToSpawn()), currencySpawnPoint.position, Quaternion.identity).GetComponent<Collectible>();
         collectible.ApplyRandomSidewardsForce(5, 8);
         collectible.SetCollectibleUnInteractable(.5f);
         collectible.SetCanBePickedUpByWorker();
@@ -247,7 +257,7 @@ public class Scavengable : MonoBehaviour, IDamageable, IScavengable {
         }
     }
     private void SpawnLuckyCurrency() {
-        Collectible collectible = Instantiate(CurrenciesManager.Instance.GetCurrencyPrefab(luckyPickaxeCurrencyTypeCollected), currencySpawnPoint.position, Quaternion.identity).GetComponent<Collectible>();
+        Collectible collectible = Instantiate(CurrenciesManager.Instance.GetCurrencyPrefab(GetLuckyPickaxeCurrencyTypeToSpawn()), currencySpawnPoint.position, Quaternion.identity).GetComponent<Collectible>();
         collectible.ApplyRandomSidewardsForce(5, 8);
         collectible.SetCollectibleUnInteractable(.5f);
         collectible.SetCanBePickedUpByWorker();

@@ -96,6 +96,14 @@ public class LevelManager : MonoBehaviour
         RefreshLevelLimits();
     }
 
+    private void Update() {
+        if(DebugManager.Instance.GetDebugLevelSuccessOnKeyPress()) {
+            if(Input.GetKeyDown(KeyCode.Alpha0)) {
+                setEndLevelPositionRelativeToPlayer = true;
+                LevelSuccess();
+            }
+        }
+    }
     private void LoadEnvironmentType() {
 
         if (isHordeMode) {

@@ -14,6 +14,11 @@ public class MetaProgressionManager : MonoBehaviour
     [SerializeField] private LevelSO unlockRobodogLevelSO;
     private bool flagCarry_Debug;
 
+    private static bool playTimeLoaded;
+    private static double playTimeSeconds;
+    private float playTimeSaveInterval = 60f;
+    private float playTimeSaveTimer;
+
     private List<string> unlockedVideoTipList = new List<string>();
     private List<string> newlyUnlockedVideoTipList = new List<string>();
 
@@ -67,6 +72,10 @@ public class MetaProgressionManager : MonoBehaviour
         dropRedOrbsUnlocked = ES3.Load("dropRedOrbsUnlocked", false);
         unlockedVideoTipList = ES3.Load("unlockedVideoTipList", new List<string>());
         newlyUnlockedVideoTipList = ES3.Load("newlyUnlockedVideoTipList", new List<string>());
+
+        if (!playTimeLoaded) {
+            LoadPlayTime();
+        }
     }
 
 
@@ -88,6 +97,13 @@ public class MetaProgressionManager : MonoBehaviour
         if(Input.GetKeyDown(KeyCode.H)) {
             //SaveHubGems();
             //HUBManager.Instance.SaveHub();
+        }
+
+        playTimeSeconds += Time.deltaTime;
+        playTimeSaveTimer += Time.deltaTime;
+        if (playTimeSaveTimer >= playTimeSaveInterval) {
+            playTimeSaveTimer = 0f;
+            SavePlayTime();
         }
     }
 
@@ -619,7 +635,25 @@ public class MetaProgressionManager : MonoBehaviour
         return hordeModeUnlocked;
     }
 
+    #region PLAY TIME
+    private void LoadPlayTime() {
+        ES3Settings settingsSaveFileSettings = new ES3Settings("Settings.es3");
+        playTimeSeconds = ES3.Load("playTimeSeconds", 0d, settingsSaveFileSettings);
+        playTimeLoaded = true;
+    }
+
+    public void SavePlayTime() {
+        ES3Settings settingsSaveFileSettings = new ES3Settings("Settings.es3");
+        ES3.Save("playTimeSeconds", playTimeSeconds, settingsSaveFileSettings);
+    }
+
+    public double GetPlayTimeSeconds() {
+        return playTimeSeconds;
+    }
+    #endregion
+
     private void OnApplicationQuit() {
+        SavePlayTime();
 
         if (destroySaveOnApplicationQuit) {
             ES3.DeleteFile("SaveFile.es3");

@@ -130,6 +130,8 @@ public class HubMerchantItem_WatcherMerchantItem : HubMerchantItem {
 
         if (watcherItemType == WatcherItemType.HunterAccuracy) {
             WorkerStats.Instance.SetHunterAccuracyBuff(buff);
+            // Called before the item level is incremented by BuyItem / UpgradeItem
+            WorkerStats.Instance.SetHunterAccuracyLevel(itemLevel + 1);
         }
         if (watcherItemType == WatcherItemType.MinerLuckyPickaxe) {
             WorkerStats.Instance.SetMinerLuckyPickaxeProb(buff * 0.01f);
@@ -333,7 +335,7 @@ public class HubMerchantItem_WatcherMerchantItem : HubMerchantItem {
 
             if (watcherItemType == WatcherItemType.HunterAccuracy) {
                 initialStatValue = WorkerStats.Instance.GetInitialHunterAccuracyBuff();
-                currentStatValue = WorkerStats.Instance.GetHunterAccuracyBuff().ToString();
+                currentStatValue = WorkerStats.Instance.GetHunterHitPercent(WorkerStats.Instance.GetHunterAccuracyLevel()).ToString();
                 totalStatWithModifierPostfix = "%";
                 relativeStatPostfix = "%";
                 relativeStatPrefix = "+";
@@ -356,6 +358,20 @@ public class HubMerchantItem_WatcherMerchantItem : HubMerchantItem {
                 if (itemLevel > 0) {
                     relativeDamageBulletModifier = linkedStatModifierSO.statModifierList[itemLevel] - linkedStatModifierSO.statModifierList[itemLevel - 1];
                 }
+            }
+
+            if (watcherItemType == WatcherItemType.HunterAccuracy) {
+                // Accuracy is displayed as the real hit rate of hunters, not as the raw buff value
+                int newHunterAccuracyLevel = itemLevel;
+                if (itemLevel < maxItemLevel) {
+                    newHunterAccuracyLevel = itemLevel + 1;
+                }
+
+                int currentHunterHitPercent = WorkerStats.Instance.GetHunterHitPercent(WorkerStats.Instance.GetHunterAccuracyLevel());
+                int newHunterHitPercent = WorkerStats.Instance.GetHunterHitPercent(newHunterAccuracyLevel);
+
+                totalStatValue = newHunterHitPercent.ToString();
+                relativeDamageBulletModifier = newHunterHitPercent - currentHunterHitPercent;
             }
 
             if (itemLevel == maxItemLevel) {

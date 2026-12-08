@@ -722,7 +722,37 @@ public class PlayerShoot : MonoBehaviour
 
     }
 
+    private bool GetIsCarryingGunUsingAmmoType(PlayerCurrencies.CurrencyType ammoType) {
+        if (primaryGunSO.ammoTypeUsed == ammoType) return true;
+        if (secondayGunSO != null && secondayGunSO.ammoTypeUsed == ammoType) return true;
+
+        foreach (GunSO replacedGunSO in replacedGunSOList) {
+            if (replacedGunSO != null && replacedGunSO.ammoTypeUsed == ammoType) return true;
+        }
+
+        return false;
+    }
+
+    private bool TryThrowUnusableAmmoFromBag() {
+        // Only ammo that none of the carried guns (equipped or in stock) can use is thrown in water
+        bool canUseStandardAmmo = GetIsCarryingGunUsingAmmoType(PlayerCurrencies.CurrencyType.ammo);
+        bool canUseSpecialAmmo = GetIsCarryingGunUsingAmmoType(PlayerCurrencies.CurrencyType.ammo_special);
+        if (canUseStandardAmmo && canUseSpecialAmmo) return false;
+
+        PlayerCurrencies.CurrencyType unusableAmmoType = PlayerCurrencies.CurrencyType.ammo_special;
+        if (!canUseStandardAmmo) {
+            unusableAmmoType = PlayerCurrencies.CurrencyType.ammo;
+        }
+
+        if (UICurrencyManager.PlayerInventoryUI.GetCurrenciesInBagOfType(unusableAmmoType).Count == 0) return false;
+
+        UICurrencyManager.PlayerInventoryUI.ThrowNextCurrencyInBagInWater(unusableAmmoType);
+        return true;
+    }
+
     private void TransferNextAmmoFromBag(bool reloadGunDirectlyFromBag = false) {
+        if (!reloadGunDirectlyFromBag && TryThrowUnusableAmmoFromBag()) return;
+
         PlayerCurrencies.CurrencyType ammoType = heldGunSO.ammoTypeUsed;
         int ammoAmountInBag = UICurrencyManager.PlayerInventoryUI.GetCurrenciesInBagOfType(ammoType).Count;
 

@@ -848,6 +848,11 @@ public class HUBMerchantItem_GunMerchantItem : HubMerchantItem
         PlayerTooltipManager.Instance.SetGunSOAbilityPrepared(linkedGunSO);
     }
 
+    private void ResetGunAbility() {
+        PlayerShoot.Instance.GetGun(linkedGunSO).ResetSecondaryAbility();
+        PlayerTooltipManager.Instance.RemoveGunSOAbilityPrepared(linkedGunSO);
+    }
+
     public GunItemCategory GetGunItemCategory() {
         return gunItemCategory;
     }
@@ -861,7 +866,13 @@ public class HUBMerchantItem_GunMerchantItem : HubMerchantItem
 
         UpdateItemCost();
 
-        if (gunItemCategory == GunItemCategory.newGun || gunItemCategory == GunItemCategory.gunAbility) {
+        if (gunItemCategory == GunItemCategory.gunAbility && itemBought) {
+            // Refunded ability: remove it from the gun
+            itemEquipped = false;
+            ResetGunAbility();
+        }
+
+        if (gunItemCategory == GunItemCategory.newGun) {
             itemUnlocked = true;
             itemBought = true;
         } else {

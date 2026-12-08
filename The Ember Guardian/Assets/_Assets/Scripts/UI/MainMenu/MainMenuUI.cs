@@ -56,6 +56,8 @@ public class MainMenuUI : MonoBehaviour {
 
     [SerializeField] protected GameObject mainMenuPanelGameObject;
 
+    [SerializeField] private float steamGuardianPanelReopenPlayTimeHours = 3f;
+
     public event EventHandler OnGameStart;
     public event EventHandler OnHordeModeProgressionReset;
 
@@ -84,12 +86,11 @@ public class MainMenuUI : MonoBehaviour {
             wishlistButton_Menu.gameObject.SetActive(false);
             fullGameDescriptionPanel.SetActive(false);
 
-            bool steamGuardianPanelClosed = ES3.Load("steamGuardianPanelClosed", false);
-            if (steamGuardianPanelClosed) {
-                steamGuardianPanel.SetActive(false);
+            if (GetSteamGuardianPanelShouldOpen()) {
+                steamGuardianPanel.SetActive(true);
             }
             else {
-                steamGuardianPanel.SetActive(true);
+                steamGuardianPanel.SetActive(false);
             }
         }
 
@@ -563,7 +564,46 @@ public class MainMenuUI : MonoBehaviour {
     public void CloseSteamGuardianPanel() {
         steamGuardianPanel.gameObject.SetActive(false);
 
-        ES3.Save("steamGuardianPanelClosed", true);
+        ES3Settings settingsSaveFileSettings = new ES3Settings("Settings.es3");
+        int closedCount = ES3.Load("steamGuardianPanelClosedCount", 0, settingsSaveFileSettings);
+        SaveSteamGuardianPanelClosed(closedCount + 1);
+    }
+
+    private void SaveSteamGuardianPanelClosed(int closedCount) {
+        ES3Settings settingsSaveFileSettings = new ES3Settings("Settings.es3");
+        // Save the play time too so the close time is never ahead of it on disk
+        MetaProgressionManager.Instance.SavePlayTime();
+        ES3.Save("steamGuardianPanelClosedCount", closedCount, settingsSaveFileSettings);
+        ES3.Save("steamGuardianPanelClosedPlayTime", MetaProgressionManager.Instance.GetPlayTimeSeconds(), settingsSaveFileSettings);
+    }
+
+    private bool GetSteamGuardianPanelShouldOpen() {
+        ES3Settings settingsSaveFileSettings = new ES3Settings("Settings.es3");
+
+        if (!ES3.KeyExists("steamGuardianPanelClosedCount", settingsSaveFileSettings)) {
+            // Old flag stored in the main save file : counts as a first close
+            bool steamGuardianPanelClosed = ES3.Load("steamGuardianPanelClosed", false);
+            if (steamGuardianPanelClosed) {
+                SaveSteamGuardianPanelClosed(1);
+            }
+        }
+
+        int closedCount = ES3.Load("steamGuardianPanelClosedCount", 0, settingsSaveFileSettings);
+
+        // Never closed : open
+        if (closedCount == 0) {
+            return true;
+        }
+
+        // Closed twice : never open again
+        if (closedCount >= 2) {
+            return false;
+        }
+
+        // Closed once : open again after enough play time
+        double playTimeAtClose = ES3.Load("steamGuardianPanelClosedPlayTime", 0d, settingsSaveFileSettings);
+        double playTimeSinceClose = MetaProgressionManager.Instance.GetPlayTimeSeconds() - playTimeAtClose;
+        return playTimeSinceClose >= steamGuardianPanelReopenPlayTimeHours * 3600f;
     }
 
     private void OnDestroy() {

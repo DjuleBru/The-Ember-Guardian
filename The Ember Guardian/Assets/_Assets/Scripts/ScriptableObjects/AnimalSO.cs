@@ -29,6 +29,9 @@ public class AnimalSO : ScriptableObject
 
     public float dieAnimationTime;
 
+    public float hunterMissDistanceMin;
+    public float hunterMissDistanceMax;
+
     public AudioClip[] footstepAudioClips;
     public AudioClip[] damagedAudioClips;
     public AudioClip[] idleAudioClips;

@@ -389,6 +389,14 @@ public class PlayerTooltipManager : MonoBehaviour
         ES3.Save("gunTypesAbilityPreparedList", gunTypesAbilityPreparedList);
     }
 
+    public void RemoveGunSOAbilityPrepared(GunSO gunSO) {
+        while (gunTypesAbilityPreparedList.Contains(gunSO.gunType)) {
+            gunTypesAbilityPreparedList.Remove(gunSO.gunType);
+        }
+
+        ES3.Save("gunTypesAbilityPreparedList", gunTypesAbilityPreparedList);
+    }
+
     public PlayerWorldUITooltip GetTooltipLeft() {
         return tooltipLeft;
     }

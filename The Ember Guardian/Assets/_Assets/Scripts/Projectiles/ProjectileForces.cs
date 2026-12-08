@@ -18,7 +18,7 @@ public class ProjectileForces : Projectile {
     private bool homing;
     private bool hasPassedApex;
 
-    public void ActivateAndInitializeWithForces(IDamageable targetIDamageable, ProjectileSO projectileSO, Transform damageSource, int damage, float targetRandomizer, bool homing) {
+    public void ActivateAndInitializeWithForces(IDamageable targetIDamageable, ProjectileSO projectileSO, Transform damageSource, int damage, float targetRandomizer, bool homing, bool targetOffsetIsExact) {
         //Debug.Log(this + " ActivateAndInitializeWithForces " + projectileSO);
         Transform targetTransform = targetIDamageable.GetProjectileTarget();
 
@@ -54,6 +54,10 @@ public class ProjectileForces : Projectile {
         rb.gravityScale = gravityScale;
 
         float randomizedX = UnityEngine.Random.Range(-targetRandomizer, targetRandomizer);
+        if (targetOffsetIsExact) {
+            // Offset is already final, do not randomize it again
+            randomizedX = targetRandomizer;
+        }
 
         Vector2 targetPosition = new Vector2(projectileTarget.position.x - randomizedX, projectileTarget.position.y);
         if(homing) {

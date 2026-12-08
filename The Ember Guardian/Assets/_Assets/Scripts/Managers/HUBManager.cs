@@ -64,6 +64,8 @@ public class HUBManager : MonoBehaviour
     private bool chestIndicatorActive;
     private bool endGameSequenceStarted;
     private bool endGameSequenceDone;
+    private bool firstHubEncounterWatchdogStarted;
+    private float firstHubEncounterWatchdogDelay = 10f;
 
     public event EventHandler OnHubSaved;
     public event EventHandler OnLastDemoLevelUnlocked;
@@ -419,6 +421,11 @@ public class HUBManager : MonoBehaviour
             emberExtracted = true;
             LevelUI_ObjectiveUI.Instance.SetNextSubObjective(LevelUI_ObjectiveUI.SubObjectiveType.HUB_ExtractEmber, LevelUI_ObjectiveUI.SubObjectiveType.HUB_HeadToTeleporter);
             StartCoroutine(StartGemMerchantTextLines(gemMerchantOutroTextLines, .1f));
+
+            if (!firstHubEncounterWatchdogStarted) {
+                firstHubEncounterWatchdogStarted = true;
+                StartCoroutine(FirstHubEncounterWatchdogCoroutine());
+            }
         }
     }
 
@@ -561,6 +568,49 @@ public class HUBManager : MonoBehaviour
             OnFirstHubEncounterRoutineOver?.Invoke(this, EventArgs.Empty);
         }
 
+    }
+
+    private IEnumerator FirstHubEncounterWatchdogCoroutine() {
+        // Let the outro talk start, then wait until the merchant releases the player
+        yield return new WaitForSeconds(1f);
+
+        while (gemMerchant.GetPlayerInteractingWithMerchant()) {
+            yield return null;
+        }
+
+        // The normal teleporter activation takes about 6.5s after the talk ends
+        yield return new WaitForSeconds(firstHubEncounterWatchdogDelay);
+
+        if (firstHubEncounterRoutineOver) yield break;
+
+        Debug.LogError("First hub encounter softlock detected : level 1 portal not unlocked after ember extraction."
+            + " emberExtracted " + emberExtracted
+            + " playerInteractedWithMerchantOnce " + playerInteractedWithMerchantOnce
+            + " merchantEndedTalking " + merchantEndedTalking
+            + " playerBoughtItem " + playerBoughtItem
+            + " gemAmountDroppedInChest " + gemAmountDroppedInChest);
+
+        ForceEndFirstHubEncounter();
+    }
+
+    private void ForceEndFirstHubEncounter() {
+        merchantEndedTalking = true;
+
+        Portal linkedPortal = GetLevelLinkedPortal(level1SO);
+        if (linkedPortal == null) {
+            Debug.LogError("ForceEndFirstHubEncounter : no portal linked to " + level1SO);
+            return;
+        }
+
+        MetaProgressionManager.Instance.SetLevelUnlocked(level1SO);
+        linkedPortal.UnlockOrActivatePortal();
+
+        CameraManager.Instance.ResetCameraTargetToPlayer();
+        PauseMenuUI.Instance.SetCanSave(true);
+
+        firstHubEncounterRoutineOver = true;
+        ES3.Save("firstHubEncounterRoutineOver", true);
+        OnFirstHubEncounterRoutineOver?.Invoke(this, EventArgs.Empty);
     }
 
     #endregion

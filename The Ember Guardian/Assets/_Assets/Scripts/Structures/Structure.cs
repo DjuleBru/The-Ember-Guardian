@@ -631,6 +631,8 @@ public class Structure : MonoBehaviour {
             return;
         }
 
+        if (!refilling) return;
+
         if (isBeingRefilledByEngineer) return;
 
         isBeingRefilledByEngineer = true;

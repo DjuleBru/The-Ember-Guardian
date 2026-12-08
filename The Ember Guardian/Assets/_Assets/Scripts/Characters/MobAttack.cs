@@ -48,6 +48,7 @@ public class MobAttack : MonoBehaviour
     protected bool attacking;
     protected bool attackStarted;
     protected bool homingProjectile;
+    protected bool endPointOffsetIsExact;
     protected bool attackIgnoresTemporaryInvincibility;
 
     protected virtual void Awake() {
@@ -62,6 +63,7 @@ public class MobAttack : MonoBehaviour
 
     protected void Update() {
         if (mob.GetIsPaused()) return;
+        if (mob.GetDead()) return;
         if (!notStunned) return;
 
         attackTimer -= Time.deltaTime;
@@ -141,7 +143,7 @@ public class MobAttack : MonoBehaviour
         }
         if (projectileSO.usesForce) {
             ProjectileForces projectileForce = projectile.GetComponent<ProjectileForces>();
-            projectileForce.ActivateAndInitializeWithForces(previousAttackTargetIDamageable, projectileSO, transform, attackDamage, endPointRandomOffsetValue.x, homingProjectile);
+            projectileForce.ActivateAndInitializeWithForces(previousAttackTargetIDamageable, projectileSO, transform, attackDamage, endPointRandomOffsetValue.x, homingProjectile, endPointOffsetIsExact);
         }
     }
 

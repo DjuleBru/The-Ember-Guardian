@@ -982,6 +982,13 @@ public class Gun : MonoBehaviour
         secondaryAbilityUnlocked = true;
     }
 
+    public void ResetSecondaryAbility() {
+        PlayerShoot.Instance.CancelSecondaryFireMode();
+        secondaryAbilityUnlocked = false;
+        primarySecondaryAbilityEquipped = false;
+        secondSecondaryAbilityEquipped = false;
+    }
+
     public void SetBulletDamage_StatModifierListLevel(int bulletDamageStatModifierLevel) {
         this.bulletDamageStatModifierLevel = bulletDamageStatModifierLevel;
 

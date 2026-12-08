@@ -15,16 +15,17 @@ public class WorkerAttack : MobAttack
 
     private float minerAttackAnimationDelay = .15f;
     private float minerTotalAttackAnimationTime = .5f;
-    private float hunterAnimalAttackPointRandomizer;
 
-    private float initialProbabilityToHaveHomingProjectileOnCreature;
-    private float probabilityToHaveHomingProjectileOnCreature = .6f;
+    private int hunterShotCounter;
+    private float creatureMissDistanceMin = 1f;
+    private float creatureMissDistanceMax = 2f;
     private bool homingArrows;
 
 
     protected override void Awake() {
         base.Awake();
         workerAI = GetComponent<WorkerAI>();
+        endPointOffsetIsExact = true;
         workerAI.OnJobChanged += WorkerAI_OnJobChanged;
     }
 
@@ -72,39 +73,51 @@ public class WorkerAttack : MobAttack
     }
 
     public override void Attack() {
-        if (attackTargetIDamageable is Creature) {
-
-            float hunterAccuracyBuff = WorkerStats.Instance.GetHunterAccuracyBuff();
-            probabilityToHaveHomingProjectileOnCreature *= (1 + hunterAccuracyBuff / 200);
-            if (probabilityToHaveHomingProjectileOnCreature > .9f) {
-                probabilityToHaveHomingProjectileOnCreature = .9f;
-            }
-
-            if(homingArrows) {
-                probabilityToHaveHomingProjectileOnCreature = 1f;
-            }
-
-            homingProjectile = UnityEngine.Random.value < probabilityToHaveHomingProjectileOnCreature;
+        if (homingArrows) {
+            // Hunters in towers never miss
+            homingProjectile = true;
         }
         else {
-
-            float probabilityToHaveHomingProjectileOnAnimal = WorkerStats.Instance.GetHunterAccuracyBuff()/200f;
-            homingProjectile = UnityEngine.Random.value < probabilityToHaveHomingProjectileOnAnimal;
+            // Deterministic miss : one arrow missed every X arrows shot
+            hunterShotCounter++;
+            if (hunterShotCounter >= WorkerStats.Instance.GetHunterShotsPerMiss()) {
+                hunterShotCounter = 0;
+                homingProjectile = false;
+            }
+            else {
+                homingProjectile = true;
+            }
         }
-        
+
         base.Attack();
     }
 
     protected override Vector3 GetEndPointRandomOffstetValue() {
 
-        hunterAnimalAttackPointRandomizer = WorkerStats.Instance.GetHunterAccuracy();
-        float randomized = UnityEngine.Random.Range(-hunterAnimalAttackPointRandomizer, hunterAnimalAttackPointRandomizer);
-
         if (homingProjectile) {
-            randomized = 0;
+            return Vector3.zero;
         }
 
-        return new Vector3(randomized, 0,0);
+        // Missed arrow : lands at a distance that depends on the target
+        float missDistanceMin = creatureMissDistanceMin;
+        float missDistanceMax = creatureMissDistanceMax;
+
+        Animal animal = previousAttackTargetIDamageable as Animal;
+        if (animal != null) {
+            missDistanceMin = animal.GetAnimalSO().hunterMissDistanceMin;
+            missDistanceMax = animal.GetAnimalSO().hunterMissDistanceMax;
+
+            if (missDistanceMin <= 0 || missDistanceMax < missDistanceMin) {
+                Debug.LogError(animal.GetAnimalSO() + " has invalid hunter miss distances");
+            }
+        }
+
+        float missDistance = UnityEngine.Random.Range(missDistanceMin, missDistanceMax);
+        if (UnityEngine.Random.value < .5f) {
+            missDistance = -missDistance;
+        }
+
+        return new Vector3(missDistance, 0, 0);
     }
 
     public void SetHomingArrows() {

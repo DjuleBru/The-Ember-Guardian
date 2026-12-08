@@ -44,6 +44,9 @@ public class UICurrencyManager : MonoBehaviour
 
     [SerializeField] private int smallOrbValue = 5;
 
+    // UI gem prefabs are at scale 18, gems in the hub chest must stay at scale 30
+    private float hubCurrencyScaleMultiplier = 30f / 18f;
+
     private int initialBigBlueOrbs;
     private bool allowDebugInputs;
     [SerializeField] int debugInitialBigOrbs = 10;
@@ -328,7 +331,7 @@ public class UICurrencyManager : MonoBehaviour
         Currency_UI currencyUICollected = currencyTransform.GetComponent<Currency_UI>();
 
         if(this == HubInventoryUI) {
-            currencyTransform.localScale *= 1.5f;
+            currencyTransform.localScale *= hubCurrencyScaleMultiplier;
             currencyUICollected.PurifyGem();
         }
 
@@ -426,6 +429,17 @@ public class UICurrencyManager : MonoBehaviour
     public void DropNextCurrencyInBag(PlayerCurrencies.CurrencyType currencyType) {
         List<Currency_UI> currenciesOfType = GetCurrenciesInBagOfType(currencyType);
         DropCurrencyFromBag(currenciesOfType[currenciesOfType.Count-1]);
+    }
+
+    public void ThrowNextCurrencyInBagInWater(PlayerCurrencies.CurrencyType currencyType) {
+        List<Currency_UI> currenciesOfType = GetCurrenciesInBagOfType(currencyType);
+        if (currenciesOfType.Count == 0) {
+            Debug.LogError("ThrowNextCurrencyInBagInWater : no currency of type " + currencyType + " in bag");
+            return;
+        }
+
+        PlayerCurrencies.Instance.CurrencyFellFromBag(currencyType, true);
+        currenciesOfType[currenciesOfType.Count - 1].RemoveFromBag(this);
     }
 
     private void DropCurrencyFromBag(Currency_UI currencyUI) {
@@ -630,7 +644,7 @@ public class UICurrencyManager : MonoBehaviour
                 currenciesInBag.Add(currencyUI);
 
                 if (isHubInventory) {
-                    currencyUI.transform.localScale *= 1.5f;
+                    currencyUI.transform.localScale *= hubCurrencyScaleMultiplier;
                     currencyUI.PurifyGem();
                 }
 

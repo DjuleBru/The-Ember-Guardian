@@ -84,6 +84,9 @@ public class ItemDescriptionCardUI : MonoBehaviour
     }
 
     public void SetDescriptionCardText(string itemName, bool constantUnlockDescription, List<string> itemStatDescriptionList, string itemDescription,List<string> itemStatList = null, List<bool> itemModifiersBools = null) {
+        // Full refresh: a refunded item must show its gem cost again
+        gemGODisabled = false;
+
         itemNameText.text = LocalizationManager.Instance.GetLocalizedText(itemName);
         itemDescriptionText.text = LocalizationManager.Instance.GetLocalizedText(itemName + "_Description");
 

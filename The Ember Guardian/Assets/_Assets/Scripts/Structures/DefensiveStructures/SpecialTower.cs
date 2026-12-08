@@ -142,7 +142,10 @@ public class SpecialTower : Structure {
             OnAmmoClipRemoved?.Invoke(this, EventArgs.Empty);
             needsRefill = true;
             ActivateStructurePrimaryFunctionInteraction(true);
-            SetCurrentStructureInteractionType(StructureInteractionType.primaryFunction);
+            if (!playerInTriggerArea) {
+                // Player is away : force the UI back to the reload function so the pay list matches for engineers
+                SetCurrentStructureInteractionType(StructureInteractionType.primaryFunction, true);
+            }
         }
     }
 

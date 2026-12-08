@@ -91,12 +91,12 @@ public class SoundObject : MonoBehaviour
     }
 
     protected void PlaySFXAfterDelay(AudioClip audioClip, float delay, float volume = 1f) {
-        Debug.LogError("PlaySFXAfterDelay " + audioClip);
+        //Debug.LogError("PlaySFXAfterDelay " + audioClip);
         StartCoroutine(PlaySFXAfterDelayCoroutine(audioClip, delay, volume));
     }
 
     protected void PlaySFXAfterDelay(AudioClip[] audioClip, float delay, float volume = 1f) {
-        Debug.LogError("PlaySFXAfterDelay " + audioClip);
+        //Debug.LogError("PlaySFXAfterDelay " + audioClip);
         StartCoroutine(PlaySFXAfterDelayCoroutine(audioClip, delay, volume));
     }
 

@@ -192,6 +192,8 @@ public class CreatureAnimatorManager : MonoBehaviour
 
     protected virtual void Creature_OnMobDied(object sender, System.EventArgs e) {
         animator.SetTrigger("Die");
+        animator.SetBool("Walking", false);
+        animator.SetBool("Dead", true);
         float playerDir = Player.Instance.transform.position.x - transform.position.x;
         HandleScaleChange(playerDir);
 

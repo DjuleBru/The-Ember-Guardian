@@ -263,6 +263,11 @@ public class EngineerJob : WorkerJob {
             }
         }
 
+        if (state == EngineerState.refillingStructure && assignedStructure != null) {
+            // Refill interrupted : release the structure, currencies being paid fall to the ground
+            assignedStructure.SetWorkerRefillingStructure(workerCurrencies, false);
+        }
+
         previousState = state;
 
         Vector3 targetDestination = mobMovement.transform.position;
@@ -291,6 +296,7 @@ public class EngineerJob : WorkerJob {
 
     private void CheckAvailableWork() {
         // Check held currencies
+        if (worker.GetDead()) return;
         if (CheckBlockedByCreature()) return; // Pas de boulot si danger proche
         if (CheckDropCurrenciesInContainers()) return;
 
@@ -431,6 +437,7 @@ public class EngineerJob : WorkerJob {
             currencyCrafter.OnCurrencyInstantiated -= CurrencyCrafter_OnCurrencyInstantiated;
         }
 
+        assignedStructure.SetWorkerRefillingStructure(workerCurrencies, false);
         assignedStructure.RemoveAssignedEngineer(this);
         assignedStructure = null;
     }
@@ -652,6 +659,12 @@ public class EngineerJob : WorkerJob {
         return false;
     }
 
+    private void Worker_OnWorkerDied(object sender, EventArgs e) {
+        if (assignedStructure != null) {
+            UnassignStructure();
+        }
+    }
+
     private void WorkerMovement_OnDestinationReached(object sender, EventArgs e) {
         reachedAssignedStructureWorkingPoint = true;
     }
@@ -689,6 +702,7 @@ public class EngineerJob : WorkerJob {
 
     public override void InitializeJob() {
         base.InitializeJob();
+        worker.OnWorkerDied += Worker_OnWorkerDied;
 
         DayNightManager.Instance.OnDawnStart += DayNightManager_OnDawnStart;
         DayNightManager.Instance.OnDuskStart += DayNightManager_OnDuskStart;

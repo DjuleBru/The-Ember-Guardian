@@ -18,6 +18,7 @@ public class PayCurrencyTemplateWorldUI : MonoBehaviour
     private Color initialImageOutlineColor;
 
     private bool currencyPaid;
+    private float payCurrencySpeedMultiplier = 1f;
 
     public event EventHandler OnCurrencyPaid;
 
@@ -57,7 +58,11 @@ public class PayCurrencyTemplateWorldUI : MonoBehaviour
     }
 
     public float GetInitialPayCurrencySmoothTime() {
-        return initialPayCurrencySmoothTime;
+        return initialPayCurrencySmoothTime * payCurrencySpeedMultiplier;
+    }
+
+    public void SetPayCurrencySpeedMultiplier(float payCurrencySpeedMultiplier) {
+        this.payCurrencySpeedMultiplier = payCurrencySpeedMultiplier;
     }
 
     public void SetHovered(bool hovered) {

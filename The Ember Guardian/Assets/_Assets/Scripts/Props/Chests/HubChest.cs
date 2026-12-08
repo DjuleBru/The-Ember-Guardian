@@ -18,6 +18,9 @@ public class HubChest : MonoBehaviour
     private PlayerCurrencies.CurrencyType currentGemType;
     private List<PlayerCurrencies.CurrencyType> allGemTypesList = new List<PlayerCurrencies.CurrencyType>();
     private int gemTypeIndex;
+    private float dropGemsStartTime;
+    private float dropGemsAccelerationDuration = 5f;
+    private float dropGemsMaxSpeedMultiplier = 2f;
 
     public event EventHandler OnChestOpened;
     public event EventHandler OnChestClosed;
@@ -69,6 +72,7 @@ public class HubChest : MonoBehaviour
             CloseChest(); // Ferme le coffre si plus de gemmes
         }
         else {
+            RefreshDropGemsSpeed();
             payCurrencyUI.SetPlayerInteractingContinuous(0f); // Continue l'interaction
         }
     }
@@ -84,8 +88,17 @@ public class HubChest : MonoBehaviour
     private void GameInput_OnPlayerInteractPerformed(object sender, EventArgs e) {
         if (!playerInTriggerArea) return;
 
+        dropGemsStartTime = Time.time;
+        payGemTemplate.SetPayCurrencySpeedMultiplier(1f);
+
         PayNextGem();
         payCurrencyUI.SetPlayerInteracting(true);
+    }
+
+    private void RefreshDropGemsSpeed() {
+        float accelerationProgress = Mathf.Clamp01((Time.time - dropGemsStartTime) / dropGemsAccelerationDuration);
+        float speedMultiplier = Mathf.Lerp(1f, dropGemsMaxSpeedMultiplier, accelerationProgress);
+        payGemTemplate.SetPayCurrencySpeedMultiplier(speedMultiplier);
     }
 
     private bool PayNextGem() {

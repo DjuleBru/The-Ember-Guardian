@@ -214,9 +214,6 @@ public class ItemButtonUI : ButtonUI {
 
         HubMerchantItem[] childItems = treeShowHide.GetComponentsInChildren<HubMerchantItem>();
         foreach (HubMerchantItem item in childItems) {
-            HUBMerchantItem_GunMerchantItem gunItem = item as HUBMerchantItem_GunMerchantItem;
-            if (gunItem.GetGunItemCategory() == HUBMerchantItem_GunMerchantItem.GunItemCategory.gunAbility) continue;
-
             totalGems += item.GetRedGemsPaid();
         }
 
@@ -226,27 +223,11 @@ public class ItemButtonUI : ButtonUI {
     private void RefundGunItems() {
         HubMerchantItem[] childItems = treeShowHide.GetComponentsInChildren<HubMerchantItem>();
         foreach(HubMerchantItem item in childItems) {
-
-            HUBMerchantItem_GunMerchantItem gunItem = item as HUBMerchantItem_GunMerchantItem;
-            if (gunItem.GetGunItemCategory() == HUBMerchantItem_GunMerchantItem.GunItemCategory.gunAbility) continue;
-
             item.GetComponent<ItemButtonUI>().ResetItemStatusVisuals();
         }
 
         foreach (HubMerchantItem item in childItems) {
-
-            HUBMerchantItem_GunMerchantItem gunItem = item as HUBMerchantItem_GunMerchantItem;
-            if (gunItem.GetGunItemCategory() == HUBMerchantItem_GunMerchantItem.GunItemCategory.gunAbility) continue;
-
             item.ResetGunItemStatus();
-        }
-
-        foreach (HubMerchantItem item in childItems) {
-
-            HUBMerchantItem_GunMerchantItem gunItem = item as HUBMerchantItem_GunMerchantItem;
-            if (gunItem.GetGunItemCategory() == HUBMerchantItem_GunMerchantItem.GunItemCategory.gunAbility) {
-                gunItem.GetComponent<ItemButtonUI>().ResetMajorGunItemAfterRefund();
-            };
         }
 
         hubMerchantItem.ResetGunItemStatus();

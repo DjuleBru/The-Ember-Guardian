@@ -42,6 +42,7 @@ public class DebugManager : MonoBehaviour
     [SerializeField] private bool debugMode_Credits;
     [SerializeField] private bool debugMode_EventSystem;
     [SerializeField] private bool debugMode_SteamDeck;
+    [SerializeField] private bool debugLevelSuccessOnKeyPress;
 
     private GameObject lastSelected;
 
@@ -210,5 +211,9 @@ public class DebugManager : MonoBehaviour
     }
     public bool GetDebugMode_SteamDeck() {
         return debugMode_SteamDeck;
+    }
+
+    public bool GetDebugLevelSuccessOnKeyPress() {
+        return debugLevelSuccessOnKeyPress;
     }
 }

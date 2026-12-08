@@ -37,6 +37,8 @@ public class CreatureDetectionCollider : MonoBehaviour {
         creatureMovement = GetComponentInParent<CreatureMovement>();
         creatureAttack = GetComponentInParent<CreatureAttack>();
         circleCollider = GetComponent<CircleCollider2D>();
+        // Detection is done by ScanForTargets, the collider is only used for its radius
+        circleCollider.enabled = false;
 
         refreshTargetTimer = UnityEngine.Random.Range(0, refreshTargetcooldown);
     }

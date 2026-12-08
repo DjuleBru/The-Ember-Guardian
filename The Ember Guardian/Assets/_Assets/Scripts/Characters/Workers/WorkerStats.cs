@@ -22,7 +22,8 @@ public class WorkerStats : MonoBehaviour
     private int initialHunterHealth = 2;
     private int initialHunterDamage = 10;
     private float initialHunterAttackCooldown = 3f;
-    private float initialHunterAccuracy = .9f;
+    private int initialHunterShotsPerMiss = 3;
+    private int hunterAccuracyLevel;
     private int hunterDamageBuff;
     private int hunterHealthBuff;
     private float hunterAttackCooldownBuff;
@@ -85,6 +86,19 @@ public class WorkerStats : MonoBehaviour
         hunterMoveSpeedBuff = GetValue(workerData, "hunterMoveSpeedBuff", 0f);
         hunterAccuracyBuff = GetValue(workerData, "hunterAccuracyBuff", 0f);
 
+        if (workerData.ContainsKey("hunterAccuracyLevel")) {
+            hunterAccuracyLevel = GetValue(workerData, "hunterAccuracyLevel", 0);
+        }
+        else {
+            // Migration : old saves only store the accuracy buff value, which changed with balancing
+            if (key == "WorkerStats_Horde") {
+                LoadHunterAccuracyLevelFromMerchantItem("HunterAccuracy_HordeModeData");
+            }
+            else {
+                LoadHunterAccuracyLevelFromMerchantItem("HunterAccuracy_Data");
+            }
+        }
+
         // Guard
         guardHealthBuff = GetValue(workerData, "guardHealthBuff", 0);
         guardDamageBuff = GetValue(workerData, "guardDamageBuff", 0);
@@ -101,6 +115,28 @@ public class WorkerStats : MonoBehaviour
         // Engineer
         engineerMoveSpeedBuff = GetValue(workerData, "engineerMoveSpeedBuff", 0f);
         engineerWrenchSpeedBuff = GetValue(workerData, "engineerWrenchSpeedBuff", 0f);
+    }
+
+    private void LoadHunterAccuracyLevelFromMerchantItem(string merchantItemKey) {
+        // The level saved by the hunter accuracy merchant item is the reference
+        if (!ES3.KeyExists(merchantItemKey)) {
+            hunterAccuracyLevel = 0;
+
+            if (hunterAccuracyBuff > 0) {
+                Debug.LogError("WorkerStats: hunter accuracy buff is saved but " + merchantItemKey + " is missing, cannot migrate hunter accuracy level");
+            }
+            return;
+        }
+
+        var merchantItemData = ES3.Load<Dictionary<string, object>>(merchantItemKey);
+
+        if (!merchantItemData.ContainsKey("Level")) {
+            hunterAccuracyLevel = 0;
+            Debug.LogError("WorkerStats: " + merchantItemKey + " has no Level, cannot migrate hunter accuracy level");
+            return;
+        }
+
+        hunterAccuracyLevel = Convert.ToInt32(merchantItemData["Level"]);
     }
 
     private T GetValue<T>(Dictionary<string, object> dict, string key, T defaultValue) {
@@ -174,9 +210,6 @@ public class WorkerStats : MonoBehaviour
     public float GetInitialGuardHealth() {
         return initialGuardHealth;
     }
-    public float GetInitialHunterAccuracy() {
-        return initialHunterAccuracy;
-    }
     public float GetInitialHunterAccuracyBuff() {
         return 0;
     }
@@ -227,12 +260,19 @@ public class WorkerStats : MonoBehaviour
     public float GetGuardHealth() {
         return initialGuardHealth + guardHealthBuff;
     }
-    public float GetHunterAccuracy() {
-        float accuracy = initialHunterAccuracy - initialHunterAccuracy*hunterAccuracyBuff / 100f;
-        if(accuracy < 0) {
-            accuracy = 0;
-        }
-        return accuracy;
+    public int GetHunterShotsPerMiss() {
+        return GetHunterShotsPerMiss(hunterAccuracyLevel);
+    }
+    public int GetHunterShotsPerMiss(int accuracyLevel) {
+        // Hunters miss one arrow every X arrows shot, each accuracy level adds 1 to X
+        return initialHunterShotsPerMiss + accuracyLevel;
+    }
+    public int GetHunterHitPercent(int accuracyLevel) {
+        int shotsPerMiss = GetHunterShotsPerMiss(accuracyLevel);
+        return Mathf.RoundToInt(100f * (shotsPerMiss - 1) / shotsPerMiss);
+    }
+    public int GetHunterAccuracyLevel() {
+        return hunterAccuracyLevel;
     }
     public float GetHunterAccuracyBuff() {
         return hunterAccuracyBuff;
@@ -319,6 +359,9 @@ public class WorkerStats : MonoBehaviour
     public void SetHunterAccuracyBuff(float hunterAccuracyBuff) {
         this.hunterAccuracyBuff = hunterAccuracyBuff;
     }
+    public void SetHunterAccuracyLevel(int hunterAccuracyLevel) {
+        this.hunterAccuracyLevel = hunterAccuracyLevel;
+    }
     public void SetMinerLuckyPickaxeProb(float minerPickaxeLuckyProb) {
         this.minerPickaxeLuckyProb = minerPickaxeLuckyProb;
     }
@@ -348,6 +391,7 @@ public class WorkerStats : MonoBehaviour
         workerData["hunterAttackCooldownBuff"] = hunterAttackCooldownBuff;
         workerData["hunterMoveSpeedBuff"] = hunterMoveSpeedBuff;
         workerData["hunterAccuracyBuff"] = hunterAccuracyBuff;
+        workerData["hunterAccuracyLevel"] = hunterAccuracyLevel;
 
         // Guard
         workerData["guardHealthBuff"] = guardHealthBuff;
@@ -383,6 +427,7 @@ public class WorkerStats : MonoBehaviour
         workerData["hunterAttackCooldownBuff"] = hunterAttackCooldownBuff;
         workerData["hunterMoveSpeedBuff"] = hunterMoveSpeedBuff;
         workerData["hunterAccuracyBuff"] = hunterAccuracyBuff;
+        workerData["hunterAccuracyLevel"] = hunterAccuracyLevel;
 
         // Guard
         workerData["guardHealthBuff"] = guardHealthBuff;

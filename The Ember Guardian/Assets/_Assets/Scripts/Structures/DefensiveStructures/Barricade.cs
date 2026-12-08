@@ -152,11 +152,13 @@ public class Barricade : Structure, IDamageable {
 
         if (currentStructureInteractionType == StructureInteractionType.primaryFunction) {
             RepairBarricade();
+            payCurrencyUI.SetPlayerInteracting(false);
             return;
         }
 
         if (currentStructureInteractionType == StructureInteractionType.upgrade) {
             UpgradeStructure();
+            payCurrencyUI.SetPlayerInteracting(false);
             return;
         }
 
