@@ -98,6 +98,7 @@ public class PlayerShoot : MonoBehaviour
     private float reloadTimer;
     private bool playerJustPressedReload;
     private bool transferringAmmoFromBag;
+    private bool canThrowUnusableAmmo;
     private float reloadTime;
     private float handsReloadTime;
 
@@ -580,15 +581,16 @@ public class PlayerShoot : MonoBehaviour
             playerJustPressedReload = false;
         }
 
-        if (!Player.Instance.GetPlayerControlInputsEnabled()) return;
-        if (!canShoot) return;
-        if (swappingGun) return;
-        if (heldGun.GetGunJammedAndNextInputSequence(GameInput.Binding.reload)) return;
-
+        // Always stop the transfer on release, even if the player is rolling, swapping gun or jammed
         if (transferringAmmoFromBag) {
             transferringAmmoFromBag = false;
             return;
         };
+
+        if (!Player.Instance.GetPlayerControlInputsEnabled()) return;
+        if (!canShoot) return;
+        if (swappingGun) return;
+        if (heldGun.GetGunJammedAndNextInputSequence(GameInput.Binding.reload)) return;
 
         if (heldGun.GetCurrentBullet() != heldGun.GetBulletsPerAmmoClip()) {
             // Weapon is NOT full : reload
@@ -632,7 +634,15 @@ public class PlayerShoot : MonoBehaviour
     private void StartTransferringAmmoFromBagInGun() {
         transferringAmmoFromBagTimer = 0;
         transferringAmmoFromBag = true;
+        // Unusable ammo can only be thrown if there was nothing to transfer when the input started
+        canThrowUnusableAmmo = !CanTransferAmmoFromBag();
         TransferNextAmmoFromBag(false);
+    }
+
+    private bool CanTransferAmmoFromBag() {
+        if (heldGun.GetCurrentAmmoClip() >= heldGun.GetMaxAmmo()) return false;
+
+        return UICurrencyManager.PlayerInventoryUI.GetCurrenciesInBagOfType(heldGunSO.ammoTypeUsed).Count > 0;
     }
 
     private bool CanReloadGun() {
@@ -751,7 +761,9 @@ public class PlayerShoot : MonoBehaviour
     }
 
     private void TransferNextAmmoFromBag(bool reloadGunDirectlyFromBag = false) {
-        if (!reloadGunDirectlyFromBag && TryThrowUnusableAmmoFromBag()) return;
+        if (!reloadGunDirectlyFromBag && canThrowUnusableAmmo && !CanTransferAmmoFromBag()) {
+            if (TryThrowUnusableAmmoFromBag()) return;
+        }
 
         PlayerCurrencies.CurrencyType ammoType = heldGunSO.ammoTypeUsed;
         int ammoAmountInBag = UICurrencyManager.PlayerInventoryUI.GetCurrenciesInBagOfType(ammoType).Count;

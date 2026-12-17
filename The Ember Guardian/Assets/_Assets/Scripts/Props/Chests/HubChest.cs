@@ -19,8 +19,9 @@ public class HubChest : MonoBehaviour
     private List<PlayerCurrencies.CurrencyType> allGemTypesList = new List<PlayerCurrencies.CurrencyType>();
     private int gemTypeIndex;
     private float dropGemsStartTime;
-    private float dropGemsAccelerationDuration = 5f;
-    private float dropGemsMaxSpeedMultiplier = 2f;
+    [SerializeField] private float dropGemsStartSpeedMultiplier = 0.3f;
+    [SerializeField] private float dropGemsMaxSpeedMultiplier = 1.7f;
+    [SerializeField] private float dropGemsAccelerationDuration = 3f;
 
     public event EventHandler OnChestOpened;
     public event EventHandler OnChestClosed;
@@ -89,7 +90,7 @@ public class HubChest : MonoBehaviour
         if (!playerInTriggerArea) return;
 
         dropGemsStartTime = Time.time;
-        payGemTemplate.SetPayCurrencySpeedMultiplier(1f);
+        payGemTemplate.SetPayCurrencySpeedMultiplier(dropGemsStartSpeedMultiplier);
 
         PayNextGem();
         payCurrencyUI.SetPlayerInteracting(true);
@@ -97,7 +98,7 @@ public class HubChest : MonoBehaviour
 
     private void RefreshDropGemsSpeed() {
         float accelerationProgress = Mathf.Clamp01((Time.time - dropGemsStartTime) / dropGemsAccelerationDuration);
-        float speedMultiplier = Mathf.Lerp(1f, dropGemsMaxSpeedMultiplier, accelerationProgress);
+        float speedMultiplier = Mathf.Lerp(dropGemsStartSpeedMultiplier, dropGemsMaxSpeedMultiplier, accelerationProgress);
         payGemTemplate.SetPayCurrencySpeedMultiplier(speedMultiplier);
     }
 

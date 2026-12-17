@@ -450,7 +450,9 @@ public class PlayerCamp : MonoBehaviour
                     structureNeedsRefill = true;
                 }
 
-                if (inputStorage == null) continue;
+                // No currency available to refill : structure can still need engineers to work in it (ex : tower to man)
+                bool structureNeedsWorkers = structure.NeedsWorkingEngineers() && structure.NeedsWorking();
+                if (inputStorage == null && !structureNeedsWorkers) continue;
             };
 
             int structurePriority = structure.GetStructureSO().engineerWorkingPriority;
